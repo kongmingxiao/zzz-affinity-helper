@@ -1,0 +1,85 @@
+- id: grace_tape_buy
+  agent: 格莉丝
+  option_priority:
+  - 没想到你真的是来买碟的
+  score: 1.0
+  enabled: true
+- id: grace_factory_more
+  agent: 格莉丝
+  option_priority:
+  - 我还能做更多
+  score: 3.0
+  enabled: true
+- id: grace_random_take
+  agent: 格莉丝
+  option_priority:
+  - 我真的可以收下嘛
+  score: 3.0
+  enabled: true
+- id: grace_arcade_billy
+  agent: 格莉丝
+  option_priority:
+  - 比利会坏掉的
+  score: 1.0
+  enabled: true
+- id: grace_factory_machine
+  agent: 格莉丝
+  option_priority:
+  - 你在说机器的事
+  score: 1.0
+  enabled: true
+- id: auto_格莉丝_05
+  agent: 格莉丝
+  option_priority:
+  - 可能他和每个人都说了
+  score: 2.0
+  enabled: true
+  place: 黑雁工地旧址机械维修区（上午/下午）
+- id: auto_格莉丝_06
+  agent: 格莉丝
+  option_priority:
+  - 当然是有效
+  score: 3.0
+  enabled: true
+  place: 六分街杂货店（上午）
+- id: auto_格莉丝_07
+  agent: 格莉丝
+  option_priority:
+  - 来一杯和你一样的
+  score: 2.0
+  enabled: true
+  place: 六分街咖啡店（上午）
+- id: auto_格莉丝_08
+  agent: 格莉丝
+  option_priority:
+  - 咖啡因耐受度太高了?
+  score: 2.0
+  enabled: true
+  place: 六分街咖啡店（上午）
+- id: auto_格莉丝_09
+  agent: 格莉丝
+  option_priority:
+  - 为什么要减少生活开支
+  score: 2.0
+  enabled: true
+  place: 六分街拉面店（上午）
+- id: auto_格莉丝_10
+  agent: 格莉丝
+  option_priority:
+  - 送甜点
+  score: 2.0
+  enabled: true
+- id: auto_格莉丝_11
+  agent: 格莉丝
+  option_priority:
+  - 对话即可
+  score: 2.0
+  enabled: true
+  place: 六分街Random Play 门口
+- id: auto_格莉丝_12
+  agent: 格莉丝
+  option_priority:
+  - 传送后自动进入
+  score: 2.0
+  enabled: true
+  place: 六分街改装店

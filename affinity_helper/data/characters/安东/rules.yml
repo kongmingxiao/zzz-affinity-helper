@@ -1,0 +1,103 @@
+- id: anton_ramen_passion
+  agent: 安东
+  option_priority:
+  - 安东的热情难以拒绝
+  score: 1.0
+  enabled: true
+  place: 六分街进入拉面退出
+  time: 上午
+- id: anton_vending_wallet
+  agent: 安东
+  option_priority:
+  - 钱包是给你的谢礼
+  score: 1.0
+  enabled: true
+  place: 六分街自动贩卖机
+  time: 凌晨
+- id: anton_factory_proud
+  agent: 安东
+  option_priority:
+  - 也会为你们为荣
+  score: 3.0
+  enabled: true
+  place: 黑雁工厂喵吉旁
+- id: anton_shop_wildfire
+  agent: 安东
+  option_priority:
+  - 野火奇兵
+  score: 1.0
+  enabled: true
+  place: 光映广场杂货铺
+  time: 上午
+- id: anton_massage_shop
+  agent: 安东
+  option_priority:
+  - 有家很棒的按摩店
+  score: 3.0
+  enabled: true
+  place: 光映广场喵吉旁
+  time: 上午
+- id: anton_massage_together
+  agent: 安东
+  option_priority:
+  - 是兄弟就一起按摩
+  score: 2.0
+  enabled: true
+  place: 光映广场喵吉旁
+  time: 上午
+- id: auto_安东_01
+  agent: 安东
+  option_priority:
+  - 提神醒脑
+  score: 2.0
+  enabled: true
+  place: 六分街咖啡厅（上午~夜晚）
+- id: auto_安东_02
+  agent: 安东
+  option_priority:
+  - 兄弟黑嗓带劲！
+  score: 2.0
+  enabled: true
+  place: 黑雁工地黑雁工地
+- id: auto_安东_03
+  agent: 安东
+  option_priority:
+  - 按摩店
+  score: 3.0
+  enabled: true
+  place: 光映广场药店（上午~凌晨）
+- id: auto_安东_04
+  agent: 安东
+  option_priority:
+  - 震撼人心的质感
+  score: 2.0
+  enabled: true
+  place: 六分街唱片行
+- id: auto_安东_05
+  agent: 安东
+  option_priority:
+  - 兄弟怎么了
+  score: 2.0
+  enabled: true
+  place: 六分街书报摊
+- id: auto_安东_06
+  agent: 安东
+  option_priority:
+  - 我现在退出还来得及吗
+  score: 3.0
+  enabled: true
+  place: 黑雁工地黑雁工地
+- id: auto_安东_07
+  agent: 安东
+  option_priority:
+  - 霍尔斯会以你们为荣
+  score: 3.0
+  enabled: true
+  place: 黑雁工地黑雁工地
+- id: auto_安东_08
+  agent: 安东
+  option_priority:
+  - 送她巧克力做的模型
+  score: 3.0
+  enabled: true
+  place: 六分街杂货店

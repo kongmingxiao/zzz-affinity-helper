@@ -1,0 +1,118 @@
+- id: caesar_shop_soda
+  agent: 珂蕾妲
+  option_priority:
+  - 斯派可乐
+  score: 3.0
+  enabled: true
+- id: caesar_ramen_red
+  agent: 珂蕾妲
+  option_priority:
+  - 红豆拉面
+  score: 1.0
+  enabled: true
+  place: 六分街拉面店
+- id: guide_keleda_1
+  agent: 珂蕾妲
+  option_priority:
+  - 我开车送你
+  score: 3.0
+  enabled: true
+  place: 邀约·珂蕾达的合作商拜访
+- id: auto_珂蕾妲_01
+  agent: 珂蕾妲
+  option_priority:
+  - 格莉丝
+  score: 1.0
+  enabled: true
+  place: 六分街改装店
+- id: auto_珂蕾妲_02
+  agent: 珂蕾妲
+  option_priority:
+  - 委婉地不想教你数学
+  score: 3.0
+  enabled: true
+  place: 六分街唱片行外
+- id: auto_珂蕾妲_03
+  agent: 珂蕾妲
+  option_priority:
+  - 吵架
+  score: 1.0
+  enabled: true
+  place: 六分街唱片行外（上午~夜晚）
+- id: auto_珂蕾妲_04
+  agent: 珂蕾妲
+  option_priority:
+  - 不太尊重小学生
+  score: 3.0
+  enabled: true
+  place: 六分街拉面店
+- id: auto_珂蕾妲_05
+  agent: 珂蕾妲
+  option_priority:
+  - 材料丰富的汉版
+  score: 3.0
+  enabled: true
+  place: 六分街拉面店
+- id: auto_珂蕾妲_06
+  agent: 珂蕾妲
+  option_priority:
+  - 甜品还是要甜
+  score: 2.0
+  enabled: true
+  place: 六分街咖啡厅
+- id: auto_珂蕾妲_07
+  agent: 珂蕾妲
+  option_priority:
+  - 没有没有没有
+  score: 3.0
+  enabled: true
+  place: 六分街咖啡厅
+- id: auto_珂蕾妲_08
+  agent: 珂蕾妲
+  option_priority:
+  - '60'
+  score: 1.0
+  enabled: true
+  place: 黑雁工地机械维修区
+- id: auto_珂蕾妲_09
+  agent: 珂蕾妲
+  option_priority:
+  - 基层员工
+  score: 3.0
+  enabled: true
+  place: 黑雁工地黑雁工地
+- id: auto_珂蕾妲_10
+  agent: 珂蕾妲
+  option_priority:
+  - 撑起这件西装
+  score: 3.0
+  enabled: true
+  place: 黑雁工地黑雁工地
+- id: auto_珂蕾妲_11
+  agent: 珂蕾妲
+  option_priority:
+  - 以貌取人太过分
+  score: 2.0
+  enabled: true
+  place: 黑雁工地黑雁工地
+- id: auto_珂蕾妲_12
+  agent: 珂蕾妲
+  option_priority:
+  - 放凉的热咖啡和融化的冰咖啡
+  score: 2.0
+  enabled: true
+  place: 六分街咖啡店
+- id: auto_珂蕾妲_13
+  agent: 珂蕾妲
+  option_priority:
+  - 叉烧汁黑胡椒
+  score: 3.0
+  enabled: true
+  place: 六分街141杂货店
+- id: auto_珂蕾妲_14
+  agent: 珂蕾妲
+  option_priority:
+  - 商战
+  score: 3.0
+  enabled: true
+  place: 光映广场治安局

@@ -1,0 +1,56 @@
+- id: guide_harumasa_1
+  agent: 悠真
+  option_priority:
+  - 和你一样就行——喝就喝！
+  score: 3.0
+  enabled: true
+  place: 邀约·热望角
+- id: auto_悠真_01
+  agent: 悠真
+  option_priority:
+  - 进店里坐坐吧！
+  score: 3.0
+  enabled: true
+  place: 六分街RandomPlay
+- id: auto_悠真_02
+  agent: 悠真
+  option_priority:
+  - 可以啊
+  score: 2.0
+  enabled: true
+  place: 光映广场电影院
+- id: auto_悠真_03
+  agent: 悠真
+  option_priority:
+  - 幸好他们坚持下来了
+  score: 3.0
+  enabled: true
+  place: 厄匹斯港薯条摊
+- id: auto_悠真_04
+  agent: 悠真
+  option_priority:
+  - 你被讨厌了
+  score: 3.0
+  enabled: true
+  place: 光映广场—
+- id: auto_悠真_05
+  agent: 悠真
+  option_priority:
+  - 我是悠真的雇主
+  score: 3.0
+  enabled: true
+  place: 光映广场—
+- id: auto_悠真_06
+  agent: 悠真
+  option_priority:
+  - 去码头弄点薯条
+  score: 3.0
+  enabled: true
+  place: 厄匹斯港—
+- id: auto_悠真_07
+  agent: 悠真
+  option_priority:
+  - 黑咖啡
+  score: 3.0
+  enabled: true
+  place: 热望角—

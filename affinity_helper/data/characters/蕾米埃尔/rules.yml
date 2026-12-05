@@ -1,0 +1,49 @@
+- id: guide_remiel_1
+  agent: 蕾米埃尔
+  option_priority:
+  - 你说梦话了
+  score: 2.0
+  enabled: true
+  place: 邀约·琥珀馆
+- id: guide_remiel_2
+  agent: 蕾米埃尔
+  option_priority:
+  - 蓝天白云
+  score: 2.0
+  enabled: true
+  place: 邀约·厄匹斯港桥边
+- id: guide_remiel_3
+  agent: 蕾米埃尔
+  option_priority:
+  - 感觉蛮可爱的
+  score: 2.0
+  enabled: true
+  place: 邀约·煮釜火锅店
+- id: guide_remiel_4
+  agent: 蕾米埃尔
+  option_priority:
+  - 吃太多零食
+  score: 2.0
+  enabled: true
+  place: 邀约·贝肯福德街
+- id: auto_蕾米埃尔·丹_01
+  agent: 蕾米埃尔
+  option_priority:
+  - 你说梦话了
+  score: 3.0
+  enabled: true
+  place: 琥珀馆
+- id: auto_蕾米埃尔·丹_02
+  agent: 蕾米埃尔
+  option_priority:
+  - 澄澈大海或蓝天白云
+  score: 3.0
+  enabled: true
+  place: 厄匹斯港
+- id: auto_蕾米埃尔·丹_03
+  agent: 蕾米埃尔
+  option_priority:
+  - 感觉蛮可爱的
+  score: 3.0
+  enabled: true
+  place: 光映广场·火锅店

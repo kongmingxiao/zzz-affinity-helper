@@ -1,0 +1,19 @@
+places:
+- place: 澄辉坪
+  spot:
+  - 饮茶仙
+- place: 野火镇
+  spot:
+  - 仙人掌
+  - 二层崖边
+- place: 厄匹斯港
+  spot:
+  - 薯条店
+  - 灯塔二层
+  - 黑雁工地小卖部
+  - 黑雁工地西北角集装箱
+- place: 黑雁工地旧址
+  spot: []
+- place: 热望角
+  spot:
+  - 吧台

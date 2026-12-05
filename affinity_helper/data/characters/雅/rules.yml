@@ -1,0 +1,84 @@
+- id: guide_miyabi_1
+  agent: 雅
+  option_priority:
+  - 乔普师傅，两碗荞麦冷面！
+  score: 3.0
+  enabled: true
+  place: 邀约·拉面之约
+- id: guide_miyabi_2
+  agent: 雅
+  option_priority:
+  - 讲述裸鼹鼠生活的纪录片
+  score: 3.0
+  enabled: true
+  place: 邀约·看电影
+- id: guide_miyabi_3
+  agent: 雅
+  option_priority:
+  - 你能打几个？
+  score: 2.0
+  enabled: true
+  place: 偶遇·HIA门口
+- id: guide_miyabi_4
+  agent: 雅
+  option_priority:
+  - 请给我红色那块
+  score: 2.0
+  enabled: true
+  place: 偶遇·报刊亭
+- id: guide_miyabi_5
+  agent: 雅
+  option_priority:
+  - 海好大
+  score: 3.0
+  enabled: true
+  place: 邀约·海边漫步
+- id: auto_雅_01
+  agent: 雅
+  option_priority:
+  - 见我？
+  score: 2.0
+  enabled: true
+  place: 六分街RandomPlay
+- id: auto_雅_02
+  agent: 雅
+  option_priority:
+  - 可以
+  score: 2.0
+  enabled: true
+  place: 六分街玩具店
+- id: auto_雅_03
+  agent: 雅
+  option_priority:
+  - 那…请给我红色那块
+  score: 2.0
+  enabled: true
+  place: 光映广场临江步道
+- id: auto_雅_04
+  agent: 雅
+  option_priority:
+  - 两位吵架了？
+  score: 2.0
+  enabled: true
+  place: 光映广场杂货店旁
+- id: auto_雅_05
+  agent: 雅
+  option_priority:
+  - 荞麦冷面！
+  score: 3.0
+  enabled: true
+  place: 六分街—
+- id: auto_雅_06
+  agent: 雅
+  option_priority:
+  - 纪录片
+  score: 3.0
+  enabled: true
+  place: 光映广场—
+- id: auto_雅_07
+  agent: 雅
+  option_priority:
+  - 我能明白
+  score: 3.0
+  enabled: true
+  place: 野火镇—

@@ -1,0 +1,25 @@
+places:
+- place: 六分街
+  spot:
+  - 玩具店
+  - 录像店
+  - 书报摊
+  - 咖啡店
+- place: 芭莱大厦前
+  spot:
+  - 雕像
+- place: 野火镇
+  spot:
+  - 上层沙发旁
+- place: 热望角
+  spot:
+  - 滑板区
+- place: 治安局办事处
+  spot:
+  - 自助机器旁
+
+- place: 光映广场
+  spot:
+  - 美发沙龙
+  - 游乐区
+  - 光映商场

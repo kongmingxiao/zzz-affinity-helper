@@ -1,0 +1,70 @@
+- id: guide_yaojiayin_1
+  agent: 耀嘉音
+  option_priority:
+  - 嘉…嘉音鱼！
+  score: 2.0
+  enabled: true
+  place: 偶遇·厄匹斯港钓鱼区域
+- id: guide_yaojiayin_2
+  agent: 耀嘉音
+  option_priority:
+  - 是一种会唱歌的鱼
+  score: 3.0
+  enabled: true
+  place: 偶遇·厄匹斯港钓鱼区域
+- id: auto_耀嘉音_01
+  agent: 耀嘉音
+  option_priority:
+  - 音乐剧
+  score: 3.0
+  enabled: true
+  place: 六分街RandomPlay 1F柜台
+- id: auto_耀嘉音_02
+  agent: 耀嘉音
+  option_priority:
+  - 跟着女王的话，以后就有更多的冰淇淋吃
+  score: 2.0
+  enabled: true
+  place: 光映广场游乐区
+- id: auto_耀嘉音_03
+  agent: 耀嘉音
+  option_priority:
+  - 所以我的那份被征用了？
+  score: 2.0
+  enabled: true
+  place: 厄匹斯港薯条摊
+- id: auto_耀嘉音_04
+  agent: 耀嘉音
+  option_priority:
+  - 我可只喝一瓶啊！
+  score: 2.0
+  enabled: true
+  place: 热望角饮料摊
+- id: auto_耀嘉音_05
+  agent: 耀嘉音
+  option_priority:
+  - 受益于你的音乐
+  score: 3.0
+  enabled: true
+  place: 六分街唱片行
+- id: auto_耀嘉音_06
+  agent: 耀嘉音
+  option_priority:
+  - 该不会是你的网名…
+  score: 3.0
+  enabled: true
+  place: 六分街拉面店
+- id: auto_耀嘉音_07
+  agent: 耀嘉音
+  option_priority:
+  - 伊埃斯鱼！
+  score: 3.0
+  enabled: true
+  place: 厄匹斯港
+- id: auto_耀嘉音_08
+  agent: 耀嘉音
+  option_priority:
+  - 稍微能体会你在模仿大赛上的心情了…
+  score: 3.0
+  enabled: true
+  place: 热望角

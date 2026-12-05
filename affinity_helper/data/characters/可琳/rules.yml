@@ -1,0 +1,218 @@
+- id: corin_pets
+  agent: 可琳
+  option_priority:
+  - 和猫猫狗狗一起贴贴
+  score: 3.0
+  enabled: true
+  place: 光映广场的街角空地
+- id: corin_river_tidy
+  agent: 可琳
+  option_priority:
+  - 我帮你整理吧
+  score: 3.0
+  enabled: true
+  place: 光映广场的江边步道
+- id: corin_cinema_detective
+  agent: 可琳
+  option_priority:
+  - 最后的名侦探和他的宿敌
+  score: 3.0
+  enabled: true
+  place: 光映广场电影院
+- id: corin_vending_not_me
+  agent: 可琳
+  option_priority:
+  - 不是我是来找你的
+  score: 1.0
+  enabled: true
+- id: corin_walk_tasty
+  agent: 可琳
+  option_priority:
+  - 非常好吃
+  score: 3.0
+  enabled: true
+- id: corin_horror_face_it
+  agent: 可琳
+  option_priority:
+  - 直面它
+  score: 3.0
+  enabled: true
+- id: corin_random_play_what
+  agent: 可琳
+  option_priority:
+  - 那可琳要做什么呐
+  score: 2.0
+  enabled: true
+- id: corin_river_protect
+  agent: 可琳
+  option_priority:
+  - 那就交给可琳保护了
+  score: 3.0
+  enabled: true
+- id: corin_alley_ok
+  agent: 可琳
+  option_priority:
+  - 可琳没事吧
+  score: 1.0
+  enabled: true
+- id: corin_animals
+  agent: 可琳
+  option_priority:
+  - 把大家都想象成动物好了
+  score: 1.0
+  enabled: true
+  place: 六分街报刊亭
+  time: 上午
+- id: corin_motivated
+  agent: 可琳
+  option_priority:
+  - 真真是有干劲呐
+  score: 1.0
+  enabled: true
+  place: 六分街改装店
+  time: 上午
+- id: corin_good_friend
+  agent: 可琳
+  option_priority:
+  - 和可琳也是好朋友
+  score: 3.0
+  enabled: true
+  place: 六分街杂货店
+  time: 上午
+- id: corin_can_do
+  agent: 可琳
+  option_priority:
+  - 可琳的话一定做得到
+  score: 1.0
+  enabled: true
+  place: 光映广场地铁站门口
+  time: 上午
+- id: corin_brave
+  agent: 可琳
+  option_priority:
+  - 可琳勇敢一点
+  score: 1.0
+  enabled: true
+  place: 光映广场咖啡店
+  time: 上午
+- id: corin_escaped
+  agent: 可琳
+  option_priority:
+  - 艾莲和同学顺利脱逃了哦
+  score: 1.0
+  enabled: true
+  place: 光映广场咖啡店对面小巷
+  time: 上午
+- id: corin_awesome
+  agent: 可琳
+  option_priority:
+  - 这也太棒了吧
+  score: 1.0
+  enabled: true
+  place: 光映广场咖啡店对面按摩店
+  time: 上午
+- id: guide_corin_1
+  agent: 可琳
+  option_priority:
+  - 可琳的话一定能做到
+  score: 3.0
+  enabled: true
+  place: 偶遇·维多利亚家政相关
+- id: auto_可琳_02
+  agent: 可琳
+  option_priority:
+  - 把大家都想像成动物好了
+  score: 2.0
+  enabled: true
+  place: 六分街书报摊
+- id: auto_可琳_03
+  agent: 可琳
+  option_priority:
+  - 誓死守卫公主殿下！
+  score: 3.0
+  enabled: true
+  place: 六分街唱片行
+- id: auto_可琳_04
+  agent: 可琳
+  option_priority:
+  - 可琳没事吧？
+  score: 2.0
+  enabled: true
+  place: 六分街拉面店旁小巷
+- id: auto_可琳_05
+  agent: 可琳
+  option_priority:
+  - 整条街的猫猫我都认识
+  score: 2.0
+  enabled: true
+  place: 六分街拉面店旁小巷
+- id: auto_可琳_06
+  agent: 可琳
+  option_priority:
+  - 真是令人羡慕的特技
+  score: 3.0
+  enabled: true
+  place: 六分街咖啡店
+- id: auto_可琳_07
+  agent: 可琳
+  option_priority:
+  - 真是令人羡慕的特技…
+  score: 2.0
+  enabled: true
+  place: 六分街咖啡店
+- id: auto_可琳_08
+  agent: 可琳
+  option_priority:
+  - 可琳也是我的好友！
+  score: 3.0
+  enabled: true
+  place: 六分街杂货店
+- id: auto_可琳_09
+  agent: 可琳
+  option_priority:
+  - 勇敢一点
+  score: 2.0
+  enabled: true
+  place: 光映广场花店
+- id: auto_可琳_11
+  agent: 可琳
+  option_priority:
+  - 顺利逃脱
+  score: 2.0
+  enabled: true
+  place: 光映广场火锅店对面
+- id: auto_可琳_12
+  agent: 可琳
+  option_priority:
+  - 认错角色了
+  score: 2.0
+  enabled: true
+  place: 光映广场电影院外
+- id: auto_可琳_13
+  agent: 可琳
+  option_priority:
+  - 可琳一定能做到
+  score: 2.0
+  enabled: true
+  place: 光映广场喵吉长官旁
+- id: auto_可琳_14
+  agent: 可琳
+  option_priority:
+  - 拜托可琳了
+  score: 3.0
+  enabled: true
+  place: 六分街RandomPlay
+- id: auto_可琳_16
+  agent: 可琳
+  option_priority:
+  - 往后退
+  score: 3.0
+  enabled: true
+  place: 光映广场光映商场
+- id: auto_可琳_17
+  agent: 可琳
+  option_priority:
+  - 交给可琳守护了
+  score: 3.0
+  enabled: true
+  place: 光映广场江边公园

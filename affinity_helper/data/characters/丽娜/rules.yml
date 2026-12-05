@@ -1,0 +1,98 @@
+- id: auto_丽娜_01
+  agent: 丽娜
+  option_priority:
+  - 不！想像了一下会很可爱呢
+  score: 2.0
+  enabled: true
+  place: Random Play1F柜台
+- id: auto_丽娜_02
+  agent: 丽娜
+  option_priority:
+  - 你在这边做什么？
+  score: 2.0
+  enabled: true
+  place: 六分街书报摊（时段：上午～下午）
+- id: auto_丽娜_03
+  agent: 丽娜
+  option_priority:
+  - 漂亮女仆长
+  score: 2.0
+  enabled: true
+  place: 六分街拉面店旁小巷
+- id: auto_丽娜_04
+  agent: 丽娜
+  option_priority:
+  - 你好拼！
+  score: 2.0
+  enabled: true
+  place: 六分街杂货店对面
+- id: auto_丽娜_05
+  agent: 丽娜
+  option_priority:
+  - 怎么了，丽娜？
+  score: 2.0
+  enabled: true
+  place: 六分街玩具店外（时段：上午～夜晚）
+- id: auto_丽娜_06
+  agent: 丽娜
+  option_priority:
+  - 路过
+  score: 2.0
+  enabled: true
+  place: 光映广场美容沙龙（时段：上午～夜晚）
+- id: auto_丽娜_07
+  agent: 丽娜
+  option_priority:
+  - 丽娜，来按摩吗？
+  score: 2.0
+  enabled: true
+  place: 光映广场按摩店
+- id: auto_丽娜_08
+  agent: 丽娜
+  option_priority:
+  - 那她还真是爱吃火锅
+  score: 2.0
+  enabled: true
+  place: 光映广场火锅店（时段：上午～夜晚）
+- id: auto_丽娜_09
+  agent: 丽娜
+  option_priority:
+  - 了不起的居家服务员
+  score: 2.0
+  enabled: true
+  place: 光映广场电影院
+- id: auto_丽娜_10
+  agent: 丽娜
+  option_priority:
+  - 怎么了丽娜？
+  score: 2.0
+  enabled: true
+  place: 光映广场茶奶店（时段：上午～夜晚）
+- id: auto_丽娜_12
+  agent: 丽娜
+  option_priority:
+  - 你刚刚说溜嘴了吧…
+  score: 3.0
+  enabled: true
+  place: Random Play柜台
+- id: auto_丽娜_13
+  agent: 丽娜
+  option_priority:
+  - 被发现啦！
+  score: 3.0
+  enabled: true
+  place: Random Play电玩店
+- id: auto_丽娜_14
+  agent: 丽娜
+  option_priority:
+  - 不愧是丽娜
+  score: 3.0
+  enabled: true
+  place: 光映广场咖啡店
+- id: auto_丽娜_15
+  agent: 丽娜
+  option_priority:
+  - 鹅肠、鸡胗
+  score: 3.0
+  enabled: true
+  place: 光映广场火锅店

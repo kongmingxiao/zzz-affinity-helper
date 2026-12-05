@@ -1,0 +1,114 @@
+- id: ben_cinema_bear
+  agent: 本
+  option_priority:
+  - 邦布喜剧
+  score: 3.0
+  enabled: true
+  place: 光映广场电影院
+- id: ben_toy_bear
+  agent: 本
+  option_priority:
+  - 左侧按钮
+  score: 3.0
+  enabled: true
+- id: ben_seaside_daily
+  agent: 本
+  option_priority:
+  - 这就是新艾丽都的日常
+  score: 3.0
+  enabled: true
+  place: 光映广场海滨步道
+- id: ben_coffee_agree
+  agent: 本
+  option_priority:
+  - 我也是这么想的
+  score: 1.0
+  enabled: true
+  place: 六分街咖啡店
+- id: ben_ramen_two_bowls
+  agent: 本
+  option_priority:
+  - 我也能吃两碗
+  score: 1.0
+  enabled: true
+  place: 六分街拉面店
+- id: ben_factory_caesar
+  agent: 本
+  option_priority:
+  - 珂蕾妲很重视格莉斯呐
+  score: 1.0
+  enabled: true
+  place: 黑雁工厂
+  time: 上午
+- id: ben_factory_beyond_skill
+  agent: 本
+  option_priority:
+  - 这超出技巧的范畴了吧
+  score: 1.0
+  enabled: true
+  place: 黑雁工厂
+  time: 上午
+- id: ben_milk_tea
+  agent: 本
+  option_priority:
+  - 少糖、多冰、大杯
+  score: 1.0
+  enabled: true
+  place: 光映广场奶茶店
+  time: 上午
+- id: auto_本_01
+  agent: 本
+  option_priority:
+  - 本想得太多了
+  score: 2.0
+  enabled: true
+  place: 六分街咖啡店
+- id: auto_本_02
+  agent: 本
+  option_priority:
+  - 这是谁家的小狗
+  score: 2.0
+  enabled: true
+  place: 六分街杂货店旁（上午~夜晚）
+- id: auto_本_03
+  agent: 本
+  option_priority:
+  - 吓到我了！
+  score: 2.0
+  enabled: true
+  place: 黑雁工地机械维修区（上午~夜晚）
+- id: auto_本_04
+  agent: 本
+  option_priority:
+  - 果园葡萄茶奶
+  score: 2.0
+  enabled: true
+  place: 光映广场茶奶店（上午~下午）
+- id: auto_本_05
+  agent: 本
+  option_priority:
+  - 右侧转蛋机的左侧旋钮
+  score: 3.0
+  enabled: true
+  place: 六分街玩具店
+- id: auto_本_06
+  agent: 本
+  option_priority:
+  - 这比散步有趣多了
+  score: 3.0
+  enabled: true
+  place: 光映广场河岸旁
+- id: auto_本_07
+  agent: 本
+  option_priority:
+  - 熊邦布很可爱耶
+  score: 2.0
+  enabled: true
+  place: 光映广场电影院
+- id: auto_本_08
+  agent: 本
+  option_priority:
+  - 自由蓝调
+  score: 2.0
+  enabled: true
+  place: 六分街唱片行

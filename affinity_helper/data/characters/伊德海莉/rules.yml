@@ -1,0 +1,28 @@
+- id: auto_伊德海莉_01
+  agent: 伊德海莉
+  option_priority:
+  - 下次一起去演唱会吗?
+  score: 2.0
+  enabled: true
+  place: 光映广场药店旁
+- id: auto_伊德海莉_02
+  agent: 伊德海莉
+  option_priority:
+  - 关键是朋友作为催化剂
+  score: 2.0
+  enabled: true
+  place: 六分街141杂货店
+- id: auto_伊德海莉_03
+  agent: 伊德海莉
+  option_priority:
+  - 朦胧一点-雨天
+  score: 2.0
+  enabled: true
+  place: 澄辉坪释诡斋
+- id: auto_伊德海莉_04
+  agent: 伊德海莉
+  option_priority:
+  - 我的声音会把喧嚣都覆盖
+  score: 2.0
+  enabled: true
+  place: 绮梦度假村水族馆

@@ -1,0 +1,28 @@
+- id: guide_feioni_1
+  agent: 菲欧妮
+  option_priority:
+  - 你吃完我再吃
+  score: 3.0
+  enabled: true
+  place: 邀约·光映广场（生命沸腾）
+- id: guide_feioni_2
+  agent: 菲欧妮
+  option_priority:
+  - 其实是我要买药
+  score: 3.0
+  enabled: true
+  place: 邀约·光映广场（新药与旧疾）
+- id: guide_feioni_3
+  agent: 菲欧妮
+  option_priority:
+  - 如果这是你所期望的…好吧
+  score: 3.0
+  enabled: true
+  place: 邀约·光映广场（疏通筋骨）
+- id: guide_feioni_4
+  agent: 菲欧妮
+  option_priority:
+  - 我倒是觉得你们乐在其中
+  score: 3.0
+  enabled: true
+  place: 邀约·奥蕾莉亚学院（一日新生）

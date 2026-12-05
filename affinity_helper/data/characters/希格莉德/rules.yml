@@ -1,0 +1,28 @@
+- id: auto_希格莉德_01
+  agent: 希格莉德
+  option_priority:
+  - 从香甜的美梦中进入香甜的早晨
+  score: 3.0
+  enabled: true
+  place: 布亚斯特城区贝克福德街
+- id: auto_希格莉德_02
+  agent: 希格莉德
+  option_priority:
+  - 希格莉德大人！
+  score: 3.0
+  enabled: true
+  place: 布亚斯特城区齿轮街
+- id: auto_希格莉德_03
+  agent: 希格莉德
+  option_priority:
+  - 小希格莉德还真是了不起！
+  score: 3.0
+  enabled: true
+  place: 布亚斯特城区
+- id: auto_希格莉德_04
+  agent: 希格莉德
+  option_priority:
+  - 让我也来纵容一下希格莉德
+  score: 3.0
+  enabled: true
+  place: 布亚斯特城区

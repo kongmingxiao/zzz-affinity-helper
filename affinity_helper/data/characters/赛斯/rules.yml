@@ -1,0 +1,63 @@
+- id: auto_赛斯_03
+  agent: 赛斯
+  option_priority:
+  - 因为它们已经回不去了
+  score: 2.0
+  enabled: true
+  place: 光映广场江边
+- id: auto_赛斯_04
+  agent: 赛斯
+  option_priority:
+  - 停不停电比较重要
+  score: 2.0
+  enabled: true
+  place: 光映广场书报摊
+- id: auto_赛斯_05
+  agent: 赛斯
+  option_priority:
+  - 按本人要求做肯定没问题
+  score: 2.0
+  enabled: true
+  place: 光映广场咖啡店
+- id: auto_赛斯_06
+  agent: 赛斯
+  option_priority:
+  - 我帮你预约
+  score: 2.0
+  enabled: true
+  place: 光映广场拉面店
+- id: auto_赛斯_07
+  agent: 赛斯
+  option_priority:
+  - 也？
+  score: 2.0
+  enabled: true
+  place: 光映广场药局
+- id: auto_赛斯_08
+  agent: 赛斯
+  option_priority:
+  - 乔普师傅太想赢了…
+  score: 3.0
+  enabled: true
+  place: 六分街拉面店
+- id: auto_赛斯_09
+  agent: 赛斯
+  option_priority:
+  - 向日葵
+  score: 3.0
+  enabled: true
+  place: 光映广场花店
+- id: auto_赛斯_10
+  agent: 赛斯
+  option_priority:
+  - 兄弟再怎么争斗也还是兄弟
+  score: 3.0
+  enabled: true
+  place: 光映广场火锅店后游乐区
+- id: auto_赛斯_11
+  agent: 赛斯
+  option_priority:
+  - 动作片
+  score: 3.0
+  enabled: true
+  place: 光映广场电影院

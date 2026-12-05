@@ -1,0 +1,70 @@
+- id: auto_露西_01
+  agent: 露西
+  option_priority:
+  - 柑橘
+  score: 2.0
+  enabled: true
+  place: 六分街咖啡店
+- id: auto_露西_02
+  agent: 露西
+  option_priority:
+  - 我超强的
+  score: 2.0
+  enabled: true
+  place: 光映广场火锅店
+- id: auto_露西_03
+  agent: 露西
+  option_priority:
+  - 爱情片
+  score: 3.0
+  enabled: true
+  place: 光映广场电影院
+- id: auto_露西_04
+  agent: 露西
+  option_priority:
+  - 不，我珍惜生命
+  score: 3.0
+  enabled: true
+  place: 光映广场药房
+- id: auto_露西_05
+  agent: 露西
+  option_priority:
+  - 我也很喜欢露西！
+  score: 3.0
+  enabled: true
+  place: 野火镇上层区域
+- id: auto_露西_06
+  agent: 露西
+  option_priority:
+  - 头发看起来好柔软…
+  score: 3.0
+  enabled: true
+  place: 光映广场美发沙龙
+- id: auto_露西_07
+  agent: 露西
+  option_priority:
+  - 这家店很棒
+  score: 3.0
+  enabled: true
+  place: 光映广场按摩店
+- id: auto_露西_08
+  agent: 露西
+  option_priority:
+  - 是学生
+  score: 3.0
+  enabled: true
+  place: 光映广场广场江边
+- id: auto_露西_09
+  agent: 露西
+  option_priority:
+  - 露西的车好稳
+  score: 2.0
+  enabled: true
+  place: 野火镇下层区域-修车店
+- id: auto_露西_10
+  agent: 露西
+  option_priority:
+  - 压力反而会增加
+  score: 2.0
+  enabled: true
+  place: 六分街电玩店

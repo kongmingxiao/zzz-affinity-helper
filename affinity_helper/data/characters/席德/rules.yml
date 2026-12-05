@@ -1,0 +1,35 @@
+- id: auto_席德_01
+  agent: 席德
+  option_priority:
+  - 完全没有生意…
+  score: 3.0
+  enabled: true
+  place: 六分街RandomPlay
+- id: auto_席德_02
+  agent: 席德
+  option_priority:
+  - 保持原样，再另画一张
+  score: 3.0
+  enabled: true
+  place: 六分街RandomPlay
+- id: auto_席德_03
+  agent: 席德
+  option_priority:
+  - 席德的头发有花香味
+  score: 3.0
+  enabled: true
+  place: 光映广场游乐区
+- id: auto_席德_04
+  agent: 席德
+  option_priority:
+  - 我想跟你回家！
+  score: 3.0
+  enabled: true
+  place: 澄辉坪充电站
+- id: auto_席德_05
+  agent: 席德
+  option_priority:
+  - 没冲走的其实是对方的回信
+  score: 3.0
+  enabled: true
+  place: 绮梦度假村沙滩

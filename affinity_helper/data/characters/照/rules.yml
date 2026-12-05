@@ -1,0 +1,98 @@
+- id: guide_zhao_1
+  agent: 照
+  option_priority:
+  - 养鱼
+  score: 3.0
+  enabled: true
+  place: 邀约·澄辉坪宠物店
+- id: guide_zhao_2
+  agent: 照
+  option_priority:
+  - 可以找我
+  score: 3.0
+  enabled: true
+  place: 邀约·澄辉坪宠物店
+- id: guide_zhao_3
+  agent: 照
+  option_priority:
+  - 那我也点一碗草本汤面
+  score: 1.0
+  enabled: true
+  place: 邀约·光映广场拉面店
+- id: guide_zhao_4
+  agent: 照
+  option_priority:
+  - 还是养植物
+  score: 3.0
+  enabled: true
+  place: 邀约·澄辉坪宠物店
+- id: guide_zhao_5
+  agent: 照
+  option_priority:
+  - 要不要玩会儿秋千？
+  score: 3.0
+  enabled: true
+  place: 邀约·野火镇推秋千
+- id: guide_zhao_6
+  agent: 照
+  option_priority:
+  - 比如小照？
+  score: 3.0
+  enabled: true
+  place: 邀约·六分街见证嗷呜的可爱
+- id: guide_zhao_7
+  agent: 照
+  option_priority:
+  - 小孩也很喜欢你呢
+  score: 1.0
+  enabled: true
+  place: 邀约·澄辉坪好物铺（不光是大人→小孩也很喜欢你呢）
+- id: guide_zhao_8
+  agent: 照
+  option_priority:
+  - 要不要来点提示？
+  score: 1.0
+  enabled: true
+  place: 偶遇·观览道传送点白祗重工海报
+- id: guide_zhao_9
+  agent: 照
+  option_priority:
+  - 很符合你的价值观呢
+  score: 1.0
+  enabled: true
+  place: 偶遇·光映广场商场门口
+- id: guide_zhao_10
+  agent: 照
+  option_priority:
+  - 只要和重要的人在一起...
+  score: 3.0
+  enabled: true
+  place: 偶遇·光映广场地产广告
+- id: guide_zhao_11
+  agent: 照
+  option_priority:
+  - 看到你了就来打个招呼！
+  score: 1.0
+  enabled: true
+  place: 偶遇·光映广场理发店
+- id: auto_照_12
+  agent: 照
+  option_priority:
+  - 只要和重要的人在一起
+  score: 2.0
+  enabled: true
+  place: 光映广场广告画前
+- id: auto_照_13
+  agent: 照
+  option_priority:
+  - 草本汤面!那我也点一碗草本汤
+  score: 2.0
+  enabled: true
+  place: 光映广场拉面店
+- id: auto_照_14
+  agent: 照
+  option_priority:
+  - 给谁穿的—很符合你的价值观
+  score: 2.0
+  enabled: true
+  place: 光映广场商场

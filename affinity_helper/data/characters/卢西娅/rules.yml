@@ -1,0 +1,7 @@
+- id: lucia_01_0
+  agent: 卢西娅
+  option_priority:
+  - 提起刺激剧情
+  score: 2.0
+  enabled: true
+  place: 光映广场

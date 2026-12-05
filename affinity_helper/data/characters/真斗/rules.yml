@@ -1,0 +1,63 @@
+- id: guide_mataku_1
+  agent: 真斗
+  option_priority:
+  - 真斗不需要成为任何其他人...
+  score: 3.0
+  enabled: true
+  place: 邀约·狛野真斗
+- id: guide_mataku_2
+  agent: 真斗
+  option_priority:
+  - 不行，绝对不能抛下同伴
+  score: 3.0
+  enabled: true
+  place: 邀约·狛野真斗
+- id: guide_mataku_3
+  agent: 真斗
+  option_priority:
+  - 蔬菜的味道在火锅里很特别哦
+  score: 3.0
+  enabled: true
+  place: 邀约·狛野真斗
+- id: guide_mataku_4
+  agent: 真斗
+  option_priority:
+  - 全部都想吃哦
+  score: 3.0
+  enabled: true
+  place: 邀约·狛野真斗
+- id: guide_mataku_5
+  agent: 真斗
+  option_priority:
+  - 是因为和大家...
+  score: 3.0
+  enabled: true
+  place: 邀约·狛野真斗（截断写法）
+- id: guide_mataku_6
+  agent: 真斗
+  option_priority:
+  - 是因为和大家的美好回忆！
+  score: 3.0
+  enabled: true
+  place: 邀约·狛野真斗
+- id: auto_真斗_07
+  agent: 真斗
+  option_priority:
+  - 是因为和大家的美好回忆!
+  score: 2.0
+  enabled: true
+  place: 绮梦度假村沙滩活动区（全天）
+- id: auto_真斗_08
+  agent: 真斗
+  option_priority:
+  - 阿青和阿月一定会很高兴
+  score: 2.0
+  enabled: true
+  place: 六分街玩具店
+- id: auto_真斗_10
+  agent: 真斗
+  option_priority:
+  - 真斗的请求当然没问题!
+  score: 2.0
+  enabled: true
+  place: 澄辉坪平心堂门口

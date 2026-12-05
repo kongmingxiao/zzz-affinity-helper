@@ -1,0 +1,93 @@
+- id: custom_e5d05c4f
+  agent: 11号
+  option_priority:
+  - 我努力跟上
+  score: 3.0
+  enabled: true
+  place: random play-录影
+- id: soldier_11_training_not_soldier
+  agent: 11号
+  option_priority:
+  - 我不是军人
+  score: 1.0
+  enabled: true
+  place: random play-录影
+- id: soldier_11_ramen_challenge
+  agent: 11号
+  option_priority:
+  - 我挑战一下
+  score: 3.0
+  enabled: true
+  place: 六分街拉面馆
+- id: soldier_11_newsstand_buy
+  agent: 11号
+  option_priority:
+  - 我买给你
+  score: 3.0
+  enabled: true
+  place: 进入六分街报刊亭退出
+  time: 夜晚
+- id: soldier_11_pickup_praise
+  agent: 11号
+  option_priority:
+  - 你成长得很好
+  score: 1.0
+  enabled: true
+  place: 六分街杂货店皮卡车旁
+  time: 夜晚
+- id: auto_11号_01
+  agent: 11号
+  option_priority:
+  - 交出13297丁尼
+  score: 2.0
+  enabled: true
+  place: 六分街改装店
+- id: auto_11号_02
+  agent: 11号
+  option_priority:
+  - 乔普师傅来碗一样的
+  score: 2.0
+  enabled: true
+  place: 六分街拉面店
+- id: auto_11号_03
+  agent: 11号
+  option_priority:
+  - 每天都是地狱辣？
+  score: 3.0
+  enabled: true
+  place: 六分街拉面店旁
+- id: auto_11号_04
+  agent: 11号
+  option_priority:
+  - 我肃然起敬
+  score: 2.0
+  enabled: true
+  place: 六分街拉面店出来
+- id: auto_11号_05
+  agent: 11号
+  option_priority:
+  - 我买给你！
+  score: 3.0
+  enabled: true
+  place: 六分街书报摊出来
+- id: auto_11号_06
+  agent: 11号
+  option_priority:
+  - 好，我努力跟上…
+  score: 3.0
+  enabled: true
+  place: 六分街RandomPlay
+- id: auto_11号_07
+  agent: 11号
+  option_priority:
+  - 谢谢你
+  score: 3.0
+  enabled: true
+  place: 六分街书报摊
+- id: auto_11号_08
+  agent: 11号
+  option_priority:
+  - 蛇对蛇
+  score: 3.0
+  enabled: true
+  place: 六分街金手指

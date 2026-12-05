@@ -1,0 +1,23 @@
+places:
+- place: 六分街
+  spots:
+  - 宿舍门口
+  - 录像店营业点对面
+  - 酣然蓝调门口
+  - 咖啡店对面
+- place: 贝肯福德街
+  spots:
+  - 附近电话亭
+  - 传送点
+- place: 中央公园
+  spots:
+  - 观景台
+  - 传送点上层
+  - 喷泉附近长椅
+  - 传送点同层
+- place: 算枢广场
+  spots: []
+- place: 酣然蓝调
+  spots: []
+- place: 奥蕾莉亚学院
+  spots: []

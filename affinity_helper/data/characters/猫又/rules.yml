@@ -1,0 +1,124 @@
+- id: nekomata_push_shelf
+  agent: 猫又
+  option_priority:
+  - 如果你非要不可的话
+  score: 2.0
+  enabled: true
+- id: nekomata_push_shelf_no
+  agent: 猫又
+  option_priority:
+  - 不不不行
+  score: 1.0
+  enabled: true
+- id: nekomata_newsstand_fish
+  agent: 猫又
+  option_priority:
+  - 小鱼干
+  score: 1.0
+  enabled: true
+  place: 六分街报刊亭
+- id: nekomata_box_turn
+  agent: 猫又
+  option_priority:
+  - 让猫又帮忙转
+  score: 1.0
+  enabled: true
+  place: 六分街盒门口
+- id: guide_nekomata_1
+  agent: 猫又
+  option_priority:
+  - 喂猫条
+  score: 2.0
+  enabled: true
+  place: 邀约·报刊亭
+- id: guide_nekomata_2
+  agent: 猫又
+  option_priority:
+  - 让猫又帮忙扭
+  score: 2.0
+  enabled: true
+  place: 偶遇·玩具店
+- id: guide_nekomata_3
+  agent: 猫又
+  option_priority:
+  - 确实摆的好累
+  score: 2.0
+  enabled: true
+  place: 偶遇·玩具店
+- id: guide_nekomata_4
+  agent: 猫又
+  option_priority:
+  - 推吧，我不在意
+  score: 2.0
+  enabled: true
+  place: 偶遇·录像店
+- id: guide_nekomata_5
+  agent: 猫又
+  option_priority:
+  - 听说了
+  score: 2.0
+  enabled: true
+  place: 偶遇·杂货铺
+- id: guide_nekomata_6
+  agent: 猫又
+  option_priority:
+  - 我只是相信你们
+  score: 2.0
+  enabled: true
+  place: 偶遇·咖啡店
+- id: guide_nekomata_7
+  agent: 猫又
+  option_priority:
+  - 我这就去买
+  score: 2.0
+  enabled: true
+  place: 偶遇·拉面店
+- id: auto_猫又_01
+  agent: 猫又
+  option_priority:
+  - 你自己
+  score: 3.0
+  enabled: true
+  place: 六分街杂货店旁
+- id: auto_猫又_02
+  agent: 猫又
+  option_priority:
+  - 好，我们开始吧！
+  score: 3.0
+  enabled: true
+  place: 六分街杂货店旁
+- id: auto_猫又_03
+  agent: 猫又
+  option_priority:
+  - 我信了
+  score: 3.0
+  enabled: true
+  place: 六分街玩具店
+- id: auto_猫又_04
+  agent: 猫又
+  option_priority:
+  - 买！
+  score: 3.0
+  enabled: true
+  place: 六分街玩具店
+- id: auto_猫又_05
+  agent: 猫又
+  option_priority:
+  - 喂肉泥条
+  score: 2.0
+  enabled: true
+  place: 六分街嗷呜书报摊
+- id: auto_猫又_06
+  agent: 猫又
+  option_priority:
+  - 好，我买！
+  score: 2.0
+  enabled: true
+  place: 六分街141杂货店
+- id: auto_猫又_07
+  agent: 猫又
+  option_priority:
+  - 猫又帮忙转
+  score: 2.0
+  enabled: true
+  place: 六分街玩具店

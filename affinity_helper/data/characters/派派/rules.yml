@@ -1,0 +1,63 @@
+- id: guide_paipai_1
+  agent: 派派
+  option_priority:
+  - 请派派喝麦草拿铁
+  score: 2.0
+  enabled: true
+  place: 邀约·咖啡店
+- id: guide_paipai_2
+  agent: 派派
+  option_priority:
+  - 就知道派派会喜欢
+  score: 2.0
+  enabled: true
+  place: 邀约·咖啡店
+- id: auto_派派_02
+  agent: 派派
+  option_priority:
+  - 交响乐的话确实不太行…
+  score: 2.0
+  enabled: true
+  place: 六分街唱片行
+- id: auto_派派_04
+  agent: 派派
+  option_priority:
+  - 有点过分
+  score: 2.0
+  enabled: true
+  place: 光映广场茶奶店
+- id: auto_派派_05
+  agent: 派派
+  option_priority:
+  - 晋升成赛级，这车这辈子值了
+  score: 2.0
+  enabled: true
+  place: 野火镇上层区域-仓库
+- id: auto_派派_06
+  agent: 派派
+  option_priority:
+  - 那派派玩过这架秋千吗？
+  score: 3.0
+  enabled: true
+  place: 野火镇下层区域-轮胎秋千
+- id: auto_派派_07
+  agent: 派派
+  option_priority:
+  - 麦草拿提
+  score: 3.0
+  enabled: true
+  place: 六分街咖啡店
+- id: auto_派派_08
+  agent: 派派
+  option_priority:
+  - 动画片
+  score: 3.0
+  enabled: true
+  place: 光映广场电影院
+- id: auto_派派_09
+  agent: 派派
+  option_priority:
+  - 一看就是上班族，不能吧
+  score: 3.0
+  enabled: true
+  place: 协会俱乐部HIA俱乐部

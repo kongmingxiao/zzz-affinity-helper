@@ -1,0 +1,49 @@
+- id: guide_zhuyuan_1
+  agent: 朱鸢
+  option_priority:
+  - 这一切…是值得的…
+  score: 3.0
+  enabled: true
+  place: 邀约·电影院
+- id: guide_zhuyuan_2
+  agent: 朱鸢
+  option_priority:
+  - 我其实对毛茸茸也无感啦
+  score: 3.0
+  enabled: true
+  place: 邀约·拉面店（上午）
+- id: auto_朱鸢_03
+  agent: 朱鸢
+  option_priority:
+  - 抱歉，还是放弃吧猫猫…
+  score: 2.0
+  enabled: true
+  place: 六分街拉面店
+- id: auto_朱鸢_04
+  agent: 朱鸢
+  option_priority:
+  - 朱鸢…竟是园艺大师吗？
+  score: 2.0
+  enabled: true
+  place: 光映广场花店
+- id: auto_朱鸢_05
+  agent: 朱鸢
+  option_priority:
+  - 朱鸢那么喜欢冰的吗？
+  score: 2.0
+  enabled: true
+  place: 光映广场咖啡店
+- id: auto_朱鸢_06
+  agent: 朱鸢
+  option_priority:
+  - 幸运星甜甜圈不是圆形吧？
+  score: 2.0
+  enabled: true
+  place: 光映广场杂货店
+- id: auto_朱鸢_07
+  agent: 朱鸢
+  option_priority:
+  - 这可是真…
+  score: 3.0
+  enabled: true
+  place: 六分街玩具店

@@ -1,0 +1,70 @@
+- id: guide_lighter_1
+  agent: 莱特
+  option_priority:
+  - 我们不能做同一辆吗
+  score: 2.0
+  enabled: true
+  place: 邀约·外环一日游
+- id: guide_lighter_2
+  agent: 莱特
+  option_priority:
+  - 莱特像个孩子王
+  score: 2.0
+  enabled: true
+  place: 邀约·邦布孩子王
+- id: guide_lighter_3
+  agent: 莱特
+  option_priority:
+  - 爱情片
+  score: 2.0
+  enabled: true
+  place: 邀约·阅片时间
+- id: guide_lighter_4
+  agent: 莱特
+  option_priority:
+  - 完全看不出来呢
+  score: 2.0
+  enabled: true
+  place: 偶遇·零号空洞事件
+- id: guide_lighter_5
+  agent: 莱特
+  option_priority:
+  - 想看到莱特眼里的世界
+  score: 2.0
+  enabled: true
+  place: 邀约·清静的角落
+- id: auto_莱特_01
+  agent: 莱特
+  option_priority:
+  - 当然是正话
+  score: 3.0
+  enabled: true
+  place: 光映广场美发店
+- id: auto_莱特_03
+  agent: 莱特
+  option_priority:
+  - 文艺
+  score: 3.0
+  enabled: true
+  place: 六分街RandomPlay
+- id: auto_莱特_04
+  agent: 莱特
+  option_priority:
+  - 健身
+  score: 3.0
+  enabled: true
+  place: 光映广场光映广场空地
+- id: auto_莱特_05
+  agent: 莱特
+  option_priority:
+  - 给邦布充电试试看
+  score: 3.0
+  enabled: true
+  place: 光映广场光映广场空地
+- id: auto_莱特_06
+  agent: 莱特
+  option_priority:
+  - 荡秋千
+  score: 3.0
+  enabled: true
+  place: 野火镇野火镇

@@ -1,0 +1,70 @@
+- id: guide_qingyi_1
+  agent: 青衣
+  option_priority:
+  - 是……我！
+  score: 3.0
+  enabled: true
+  place: 邀约·一键关停味蕾
+- id: guide_qingyi_2
+  agent: 青衣
+  option_priority:
+  - 青衣更喜欢以前么？
+  score: 3.0
+  enabled: true
+  place: 邀约·物是人非
+- id: guide_qingyi_3
+  agent: 青衣
+  option_priority:
+  - 对信赖的人，才不需要讨好
+  score: 2.0
+  enabled: true
+  place: 偶遇·光映广场地铁站
+- id: auto_青衣_02
+  agent: 青衣
+  option_priority:
+  - 大开眼见…
+  score: 2.0
+  enabled: true
+  place: 六分街改装店
+- id: auto_青衣_06
+  agent: 青衣
+  option_priority:
+  - 青衣真的是很棒的前辈呢
+  score: 2.0
+  enabled: true
+  place: 光映广场电影院右侧
+- id: auto_青衣_07
+  agent: 青衣
+  option_priority:
+  - 多买点今天的茶奶就好了
+  score: 2.0
+  enabled: true
+  place: 光映广场茶奶店
+- id: auto_青衣_08
+  agent: 青衣
+  option_priority:
+  - 这首歌好像对你很重要
+  score: 3.0
+  enabled: true
+  place: 六分街唱片行
+- id: auto_青衣_09
+  agent: 青衣
+  option_priority:
+  - 不要有这种负担
+  score: 3.0
+  enabled: true
+  place: 六分街玩具店
+- id: auto_青衣_10
+  agent: 青衣
+  option_priority:
+  - 青衣更喜欢以前吗？
+  score: 3.0
+  enabled: true
+  place: 光映广场文玩铺
+- id: auto_青衣_11
+  agent: 青衣
+  option_priority:
+  - 是…我！
+  score: 3.0
+  enabled: true
+  place: 光映广场火锅店

@@ -1,0 +1,50 @@
+- id: black_cat_blocking_s1
+  agent: 小黑
+  option_priority:
+  - 我这里有猫条
+  score: 3.0
+  enabled: true
+- id: black_cat_blocking_s2
+  agent: 小黑
+  option_priority:
+  - 把猫条放在地上
+  score: 3.0
+  enabled: true
+- id: black_cat_watch
+  agent: 小黑
+  option_priority:
+  - 静静看着他
+  score: 1.0
+  enabled: true
+  place: 六分街靠近触发
+- id: black_cat_can_pre
+  agent: 小黑
+  option_priority:
+  - 摸摸它
+  score: 3.0
+  enabled: true
+  place: 六分街后巷垃圾箱旁边
+  time: 夜晚
+- id: black_cat_feed
+  agent: 小黑
+  option_priority:
+  - 喂罐头
+  score: 3.0
+  enabled: true
+  place: 六分街靠近触发
+  time: 下午
+- id: black_cat_pet
+  agent: 小黑
+  option_priority:
+  - 摸摸
+  score: 3.0
+  enabled: true
+  place: 六分街后巷垃圾箱旁边
+  time: 夜晚
+- id: auto_小黑_01
+  agent: 小黑
+  option_priority:
+  - 想玩
+  score: 3.0
+  enabled: true
+  place: 六分街街上随机

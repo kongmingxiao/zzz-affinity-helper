@@ -1,0 +1,140 @@
+- id: panyinhu_01_0
+  agent: 潘引壶
+  option_priority:
+  - 可选的清淡口味数量？
+  score: 2.0
+  enabled: true
+  place: 光映广场
+- id: panyinhu_02_1
+  agent: 潘引壶
+  option_priority:
+  - 食材的丰富度？
+  score: 2.0
+  enabled: true
+  place: 光映广场
+- id: panyinhu_03_2
+  agent: 潘引壶
+  option_priority:
+  - 有没有提供洗餐具的热水壶？
+  score: 3.0
+  enabled: true
+  place: 光映广场
+- id: panyinhu_04_0
+  agent: 潘引壶
+  option_priority:
+  - 我会和你一起挤的！
+  score: 2.0
+  enabled: true
+  place: 光映广场
+- id: panyinhu_05_1
+  agent: 潘引壶
+  option_priority:
+  - 我来分散他们的注意力！
+  score: 3.0
+  enabled: true
+  place: 光映广场
+- id: panyinhu_06_2
+  agent: 潘引壶
+  option_priority:
+  - 我替你拦住他们！
+  score: 1.0
+  enabled: true
+  place: 光映广场
+- id: panyinhu_07_0
+  agent: 潘引壶
+  option_priority:
+  - 计算器更好
+  score: 1.0
+  enabled: true
+  place: 黑雁工地旧址
+- id: panyinhu_08_1
+  agent: 潘引壶
+  option_priority:
+  - 算盘更好
+  score: 2.0
+  enabled: true
+  place: 黑雁工地旧址
+- id: panyinhu_09_0
+  agent: 潘引壶
+  option_priority:
+  - 像刚脱落的毛发团
+  score: 3.0
+  enabled: true
+  place: 澄辉坪
+- id: panyinhu_10_1
+  agent: 潘引壶
+  option_priority:
+  - 像刚吐出来的毛球团
+  score: 2.0
+  enabled: true
+  place: 澄辉坪
+- id: panyinhu_11_2
+  agent: 潘引壶
+  option_priority:
+  - 杂草的集合体
+  score: 1.0
+  enabled: true
+  place: 澄辉坪
+- id: panyinhu_12_0
+  agent: 潘引壶
+  option_priority:
+  - 含肉量太少了？
+  score: 2.0
+  enabled: true
+  place: 澄辉坪
+- id: panyinhu_13_1
+  agent: 潘引壶
+  option_priority:
+  - 菜式种类太单一了？
+  score: 2.0
+  enabled: true
+  place: 澄辉坪
+- id: panyinhu_14_2
+  agent: 潘引壶
+  option_priority:
+  - 饭菜的味道和以前比有变化？
+  score: 3.0
+  enabled: true
+  place: 澄辉坪
+- id: panyinhu_15_0
+  agent: 潘引壶
+  option_priority:
+  - 说好的修行不严峻呢…
+  score: 2.0
+  enabled: true
+  place: 野火镇
+- id: panyinhu_16_1
+  agent: 潘引壶
+  option_priority:
+  - 痛，但意外地畅快
+  score: 2.0
+  enabled: true
+  place: 野火镇
+- id: panyinhu_17_2
+  agent: 潘引壶
+  option_priority:
+  - 下次修行什么时候开始？
+  score: 3.0
+  enabled: true
+  place: 野火镇
+- id: panyinhu_18_0
+  agent: 潘引壶
+  option_priority:
+  - 我觉得买多了
+  score: 2.0
+  enabled: true
+  place: 厄匹斯港
+- id: panyinhu_19_1
+  agent: 潘引壶
+  option_priority:
+  - 我觉得买少了
+  score: 2.0
+  enabled: true
+  place: 厄匹斯港
+- id: panyinhu_20_2
+  agent: 潘引壶
+  option_priority:
+  - 师兄的手艺，再多都能吃完
+  score: 3.0
+  enabled: true
+  place: 厄匹斯港

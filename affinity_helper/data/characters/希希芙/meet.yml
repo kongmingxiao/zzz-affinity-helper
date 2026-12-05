@@ -1,0 +1,15 @@
+places:
+  - place: "六分街"
+    spot:
+      - "拉面店"
+      - "报刊亭"
+  - place: "光映广场"
+    spot:
+      - "治安局分局"
+      - "火锅店"
+  - place: "芭莱大厦前"
+    spot: "地铁站东侧铁闸门"
+  - place: "澄辉坪"
+    spot: "Fluffy宠物店"
+  - place: "绮梦度假村"
+    spot: "远海极钓右侧海边"

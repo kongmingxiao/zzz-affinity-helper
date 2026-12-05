@@ -1,0 +1,271 @@
+- id: abby_video_tape
+  agent: 安比
+  option_priority:
+  - 前世影像
+  score: 3.0
+  enabled: true
+  place: random play
+- id: abby_newsstand_buy
+  agent: 安比
+  option_priority:
+  - 我帮你买
+  score: 3.0
+  enabled: true
+  place: 六分街报刊亭
+- id: abby_newsstand_change
+  agent: 安比
+  option_priority:
+  - 钱给多了
+  score: 2.0
+  enabled: true
+  place: 六分街报刊亭
+- id: abby_newsstand_done
+  agent: 安比
+  option_priority:
+  - 你替妮可做到了
+  score: 2.0
+  enabled: true
+  place: 六分街报刊亭
+- id: abby_promo_heartbeat
+  agent: 安比
+  option_priority:
+  - 心跳的声音
+  score: 1.0
+  enabled: true
+- id: abby_buy_for_you
+  agent: 安比
+  option_priority:
+  - 我买给你
+  score: 3.0
+  enabled: true
+  place: 进入六分街报刊亭退出
+  time: 上午
+- id: abby_ramen_strict
+  agent: 安比
+  option_priority:
+  - 安比对拉面好严格
+  score: 1.0
+  enabled: true
+  place: 进入六分街拉面店退出
+  time: 上午
+- id: abby_ramen_agree
+  agent: 安比
+  option_priority:
+  - 我也这么觉得
+  score: 1.0
+  enabled: true
+  place: 进入六分街拉面店退出
+  time: 上午
+- id: abby_toy_luck
+  agent: 安比
+  option_priority:
+  - 这个要看运气吧
+  score: 1.0
+  enabled: true
+  place: 靠近六分街玩具店门口
+  time: 上午
+- id: abby_vending_relax
+  agent: 安比
+  option_priority:
+  - 一起放松
+  score: 3.0
+  enabled: true
+  place: 六分街自动贩卖机旁边
+  time: 上午
+- id: abby_trash_negative
+  agent: 安比
+  option_priority:
+  - 价值负几万丁尼
+  score: 1.0
+  enabled: true
+  place: 六分街垃圾箱旁边
+  time: 下午
+- id: abby_trash_nico
+  agent: 安比
+  option_priority:
+  - 难道妮可故意丢掉的
+  score: 1.0
+  enabled: true
+  place: 六分街垃圾箱旁边
+  time: 下午
+- id: abby_yongen
+  agent: 安比
+  option_priority:
+  - 永远的汀曼特调
+  score: 1.0
+  enabled: true
+- id: guide_anby_1
+  agent: 安比
+  option_priority:
+  - 我也选轻音乐
+  score: 2.0
+  enabled: true
+  place: 邀约·六分街录像店
+- id: guide_anby_2
+  agent: 安比
+  option_priority:
+  - 黑色星期一——我也是
+  score: 2.0
+  enabled: true
+  place: 邀约·录像店
+- id: guide_anby_3
+  agent: 安比
+  option_priority:
+  - 我给你买
+  score: 2.0
+  enabled: true
+  place: 偶遇·报刊亭
+- id: guide_anby_4
+  agent: 安比
+  option_priority:
+  - 永远的订曼特调
+  score: 2.0
+  enabled: true
+  place: 偶遇·咖啡店
+- id: auto_安比_05_s1
+  agent: 安比
+  option_priority:
+  - 汉堡是有夹心的面包
+  score: 1.0
+  enabled: true
+  place: 六分街从 Random Play 出来
+- id: auto_安比_05_s2
+  agent: 安比
+  option_priority:
+  - 夹炒面的汉堡很好吃
+  score: 2.0
+  enabled: true
+  place: 六分街从 Random Play 出来
+- id: auto_安比_06
+  agent: 安比
+  option_priority:
+  - 找个人合购吧
+  score: 2.0
+  enabled: true
+  place: 六分街从书报摊出来
+- id: auto_安比_07_s1
+  agent: 安比
+  option_priority:
+  - 我买给你！
+  score: 3.0
+  enabled: true
+  place: 六分街从书报摊出来（上午～夜晚）
+- id: auto_安比_07_s2
+  agent: 安比
+  option_priority:
+  - 不买，浪费钱
+  score: 1.0
+  enabled: true
+  place: 六分街从书报摊出来（上午～夜晚）
+- id: auto_安比_07_s3
+  agent: 安比
+  option_priority:
+  - 找个人合购吧
+  score: 2.0
+  enabled: true
+  place: 六分街从书报摊出来（上午～夜晚）
+- id: auto_安比_08_s1
+  agent: 安比
+  option_priority:
+  - 在书报摊看完然后跑路
+  score: 1.0
+  enabled: true
+  place: 六分街从书报摊出来（上午～夜晚）
+- id: auto_安比_08_s2
+  agent: 安比
+  option_priority:
+  - 找个人合购吧
+  score: 2.0
+  enabled: true
+  place: 六分街从书报摊出来（上午～夜晚）
+- id: auto_安比_09
+  agent: 安比
+  option_priority:
+  - 不愧是安比
+  score: 2.0
+  enabled: true
+  place: 六分街拉面店
+- id: auto_安比_10_s1
+  agent: 安比
+  option_priority:
+  - 汀曼特调
+  score: 2.0
+  enabled: true
+  place: 六分街咖啡店（上午～夜晚）
+- id: auto_安比_10_s2
+  agent: 安比
+  option_priority:
+  - 冰川白咖啡
+  score: 1.0
+  enabled: true
+  place: 六分街咖啡店（上午～夜晚）
+- id: auto_安比_10_s3
+  agent: 安比
+  option_priority:
+  - 不爱喝咖啡
+  score: 1.0
+  enabled: true
+  place: 六分街咖啡店（上午～夜晚）
+- id: auto_安比_11
+  agent: 安比
+  option_priority:
+  - 我开玩笑的…
+  score: -3.0
+  enabled: true
+  place: 六分街从咖啡店出来
+- id: auto_安比_12_s1
+  agent: 安比
+  option_priority:
+  - 我打扰到你了吗？
+  score: 2.0
+  enabled: true
+  place: 六分街杂货店旁
+- id: auto_安比_12_s2
+  agent: 安比
+  option_priority:
+  - 放松还要计时？
+  score: 1.0
+  enabled: true
+  place: 六分街杂货店旁
+- id: auto_安比_12_s3
+  agent: 安比
+  option_priority:
+  - 我们一起放松吧
+  score: 3.0
+  enabled: true
+  place: 六分街杂货店旁
+- id: auto_安比_13_s1
+  agent: 安比
+  option_priority:
+  - 不愧是妮可
+  score: 2.0
+  enabled: true
+  place: 六分街杂货店对面（夜晚）
+- id: auto_安比_13_s2
+  agent: 安比
+  option_priority:
+  - 不要被妮可的想法影响
+  score: -3.0
+  enabled: true
+  place: 六分街杂货店对面（夜晚）
+- id: auto_安比_14
+  agent: 安比
+  option_priority:
+  - 抽不中怎么办？
+  score: 2.0
+  enabled: true
+  place: 六分街玩具店
+- id: auto_安比_15_s1
+  agent: 安比
+  option_priority:
+  - 我帮你买
+  score: 3.0
+  enabled: true
+  place: 六分街书报摊
+- id: auto_安比_15_s2
+  agent: 安比
+  option_priority:
+  - 我没钱
+  score: 1.0
+  enabled: true
+  place: 六分街书报摊

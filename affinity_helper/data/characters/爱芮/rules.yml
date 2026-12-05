@@ -1,0 +1,21 @@
+- id: guide_airui_1
+  agent: 爱芮
+  option_priority:
+  - 这是我的朋友，爱芮
+  score: 3.0
+  enabled: true
+  place: 邀约·秘密听众
+- id: guide_airui_2
+  agent: 爱芮
+  option_priority:
+  - 对嘛！总要试试！
+  score: 2.0
+  enabled: true
+  place: 邀约·海边漫步
+- id: guide_airui_3
+  agent: 爱芮
+  option_priority:
+  - 哩茶茶奶不差茶不差奶
+  score: 3.0
+  enabled: true
+  place: 邀约·光映广场限定奖品

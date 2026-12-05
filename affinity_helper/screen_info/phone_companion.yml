@@ -1,0 +1,95 @@
+# 密友同行画面区域（插件自带，自动注册到 screen_loader）。
+# 坐标按 1080p 基准估算，来源是 samples/phone/ 里几张非 1080p 截图的等比例放大。
+# 流程里以全屏 OCR 找文字点击为主，这里只作为辅助区域和兜底点击范围。
+# 实机运行前请按实际画面校准这些矩形。
+screen_id: affinity_phone_companion
+screen_name: 密友同行
+pc_alt: false
+area_list:
+- area_name: 标题-密友同行
+  id_mark: false
+  pc_rect:
+  - 380
+  - 30
+  - 640
+  - 110
+  text: 密友同行
+  lcs_percent: 0.6
+- area_name: 标题-选择同行区域
+  id_mark: false
+  pc_rect:
+  - 120
+  - 30
+  - 520
+  - 120
+  text: 选择同行区域
+  lcs_percent: 0.6
+# 联系人列表：手机 knock knock 界面左侧那一列（和「手机邀约」共用同一块坐标）。
+# 密友同行也要读它，缺了这块区域 PhoneContactMixin 会拿不到名字、直接判「读不到可用代理人」。
+- area_name: 联系人列表
+  id_mark: false
+  pc_rect:
+  - 130
+  - 250
+  - 660
+  - 990
+  text: ''
+  lcs_percent: 0.5
+# 赴约对象卡片：新版界面卡片在画面中间偏右（按 1920×1080 截图校准，
+# samples/phone/手机_密友同行_赴约对象页_开始邀约同行.png）。
+# 老版界面这张卡在右侧（x≈1720），坐标标「待校准」，以全屏 OCR 找文字为主。
+- area_name: 赴约对象
+  id_mark: false
+  pc_rect:
+  - 1080
+  - 640
+  - 1320
+  - 710
+  text: 赴约对象
+  lcs_percent: 0.6
+- area_name: 按钮-开始邀约同行
+  id_mark: false
+  pc_rect:
+  - 1035
+  - 815
+  - 1245
+  - 880
+  text: 开始邀约同行
+  lcs_percent: 0.6
+- area_name: 按钮-出发
+  id_mark: false
+  pc_rect:
+  - 900
+  - 880
+  - 1150
+  - 1000
+  text: 出发
+  lcs_percent: 0.6
+- area_name: 同行对话-选项栏
+  id_mark: false
+  pc_rect:
+  - 790
+  - 380
+  - 1474
+  - 900
+  text: ''
+  lcs_percent: 0.5
+# 对话文本框：没有白色选项条时点这里最下方那条文字推进对话（照委托助手的做法）。
+- area_name: 同行对话-文本框
+  id_mark: false
+  pc_rect:
+  - 790
+  - 314
+  - 1474
+  - 920
+  text: ''
+  lcs_percent: 0.5
+- area_name: 按钮-页签联系人
+  id_mark: false
+  pc_rect:
+  - 378
+  - 248
+  - 466
+  - 320
+  text: ''
+  lcs_percent: 0.5

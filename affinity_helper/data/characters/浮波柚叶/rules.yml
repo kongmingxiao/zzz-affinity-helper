@@ -1,0 +1,42 @@
+- id: auto_浮波柚叶_01
+  agent: 浮波柚叶
+  option_priority:
+  - 把头靠在柚叶的肩膀上
+  score: 3.0
+  enabled: true
+  place: 澄辉坪糖水摊
+- id: auto_浮波柚叶_02
+  agent: 浮波柚叶
+  option_priority:
+  - 不愧是恶作剧之王柚叶！
+  score: 3.0
+  enabled: true
+  place: 澄辉坪释诡斋
+- id: auto_浮波柚叶_03
+  agent: 浮波柚叶
+  option_priority:
+  - 我也一样啊
+  score: 3.0
+  enabled: true
+  place: 澄辉坪随便观
+- id: auto_浮波柚叶_04
+  agent: 浮波柚叶
+  option_priority:
+  - 天空
+  score: 3.0
+  enabled: true
+  place: 澄辉坪
+- id: auto_浮波柚叶_05
+  agent: 浮波柚叶
+  option_priority:
+  - 问人际关系
+  score: 3.0
+  enabled: true
+  place: 澄辉坪随便观
+- id: auto_浮波柚叶_06
+  agent: 浮波柚叶
+  option_priority:
+  - 不会
+  score: 3.0
+  enabled: true
+  place: 澄辉坪饮茶仙

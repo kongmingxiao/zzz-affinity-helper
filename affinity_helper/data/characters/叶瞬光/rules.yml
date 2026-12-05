@@ -1,0 +1,42 @@
+- id: guide_yeshuanguang_1
+  agent: 叶瞬光
+  option_priority:
+  - 我的手法很专业的
+  score: 3.0
+  enabled: true
+  place: 邀约·蓬蓬毛发梳理
+- id: guide_yeshuanguang_2
+  agent: 叶瞬光
+  option_priority:
+  - 星星和月亮在陪伴你
+  score: 3.0
+  enabled: true
+  place: 邀约·星星的故事
+- id: guide_yeshuanguang_3
+  agent: 叶瞬光
+  option_priority:
+  - 不愧是师姐！
+  score: 2.0
+  enabled: true
+  place: 偶遇·六分街录像店
+- id: guide_yeshuguang_1
+  agent: 叶瞬光
+  option_priority:
+  - 你们可以加个敲敲账号
+  score: 2.0
+  enabled: true
+  place: 偶遇·光映广场治安局门口
+- id: auto_叶瞬光_05
+  agent: 叶瞬光
+  option_priority:
+  - 小鱼会有更美好的生活
+  score: 2.0
+  enabled: true
+  place: 绮梦度假村水族馆
+- id: auto_叶瞬光_06
+  agent: 叶瞬光
+  option_priority:
+  - 你们可以交个敲敲账号
+  score: 2.0
+  enabled: true
+  place: 光映广场治安局办事处

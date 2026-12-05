@@ -1,0 +1,6 @@
+places:
+- place: 六分街
+  spot: []
+- place: 光映广场
+  spot:
+  - 临江步道

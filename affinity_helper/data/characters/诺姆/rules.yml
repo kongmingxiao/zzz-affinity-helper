@@ -1,0 +1,56 @@
+- id: guide_nom_1
+  agent: 诺姆
+  option_priority:
+  - 邦布工作很辛苦
+  score: 2.0
+  enabled: true
+  place: 邀约·算枢广场
+- id: guide_nom_2
+  agent: 诺姆
+  option_priority:
+  - 邦布或两位乐手
+  score: 2.0
+  enabled: true
+  place: 邀约·贝肯福德街
+- id: guide_nom_3
+  agent: 诺姆
+  option_priority:
+  - 诺姆永远不会循规蹈矩
+  score: 2.0
+  enabled: true
+  place: 邀约·中央公园
+- id: guide_nom_4
+  agent: 诺姆
+  option_priority:
+  - 我说了诺姆还很年轻
+  score: 2.0
+  enabled: true
+  place: 邀约·琥珀馆
+- id: guide_nom_5
+  agent: 诺姆
+  option_priority:
+  - 诺姆好认真！
+  score: 2.0
+  enabled: true
+  place: 偶遇·电波走廊
+- id: guide_nom_6
+  agent: 诺姆
+  option_priority:
+  - 有很多可爱的邦布邻居
+  score: 2.0
+  enabled: true
+  place: 偶遇·酣然蓝调
+- id: auto_诺姆_07
+  agent: 诺姆
+  option_priority:
+  - 诺姆在工作么?
+  score: 1.0
+  enabled: true
+  place: 片刻闲附近（星期一/二，下午/夜晚）
+- id: auto_诺姆_08
+  agent: 诺姆
+  option_priority:
+  - 有很多可爱的邦布邻居
+  score: 3.0
+  enabled: true
+  place: 片刻闲附近

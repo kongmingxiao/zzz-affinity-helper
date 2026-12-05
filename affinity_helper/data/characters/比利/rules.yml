@@ -1,0 +1,62 @@
+- id: billy_music_not_weird
+  agent: 比利
+  option_priority:
+  - 比利不是个奇怪的人
+  score: 3.0
+  enabled: true
+- id: billy_golden_finger_win
+  agent: 比利
+  option_priority:
+  - 比利赢了
+  score: 3.0
+  enabled: true
+  place: 六分街金手指
+- id: auto_比利_01
+  agent: 比利
+  option_priority:
+  - 我们店已经预购了
+  score: 3.0
+  enabled: true
+  place: 六分街RandomPlay出来
+- id: auto_比利_02
+  agent: 比利
+  option_priority:
+  - 你一定能买到限定版
+  score: 3.0
+  enabled: true
+  place: 六分街书报摊
+- id: auto_比利_03
+  agent: 比利
+  option_priority:
+  - 她们在夸你
+  score: 3.0
+  enabled: true
+  place: 六分街书报摊出来
+- id: auto_比利_04
+  agent: 比利
+  option_priority:
+  - 商机
+  score: 2.0
+  enabled: true
+  place: 六分街拉面店出来
+- id: auto_比利_05
+  agent: 比利
+  option_priority:
+  - 我很擅长这个
+  score: 2.0
+  enabled: true
+  place: 六分街电玩店
+- id: auto_比利_06
+  agent: 比利
+  option_priority:
+  - 什么奇怪的人？
+  score: 3.0
+  enabled: true
+  place: 六分街唱片行
+- id: auto_比利_07
+  agent: 比利
+  option_priority:
+  - 帮你重拍一张
+  score: 3.0
+  enabled: true
+  place: 六分街玩具店

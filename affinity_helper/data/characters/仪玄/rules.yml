@@ -1,0 +1,133 @@
+- id: yixuan_01_0
+  agent: 仪玄
+  option_priority:
+  - 没错！
+  score: 2.0
+  enabled: true
+  place: 澄辉坪
+- id: yixuan_02_1
+  agent: 仪玄
+  option_priority:
+  - 多亏我有个好师父
+  score: 3.0
+  enabled: true
+  place: 澄辉坪
+- id: yixuan_03_0
+  agent: 仪玄
+  option_priority:
+  - 真有失窃案？我没听过…
+  score: 2.0
+  enabled: true
+  place: 澄辉坪
+- id: yixuan_04_1
+  agent: 仪玄
+  option_priority:
+  - 师父真是好演技！
+  score: 3.0
+  enabled: true
+  place: 澄辉坪
+- id: yixuan_05_0
+  agent: 仪玄
+  option_priority:
+  - 师父说的事你最好认真遵守！
+  score: 3.0
+  enabled: true
+  place: 澄辉坪
+- id: yixuan_06_1
+  agent: 仪玄
+  option_priority:
+  - 对待宠物要小心
+  score: 2.0
+  enabled: true
+  place: 澄辉坪
+- id: yixuan_08_1
+  agent: 仪玄
+  option_priority:
+  - 能和师父出来就很高兴了
+  score: 3.0
+  enabled: true
+  place: 澄辉坪
+- id: yixuan_09_0
+  agent: 仪玄
+  option_priority:
+  - 这样啊
+  score: 2.0
+  enabled: true
+  place: 澄辉坪
+- id: yixuan_10_1
+  agent: 仪玄
+  option_priority:
+  - 师父很会发现新朋友！
+  score: 3.0
+  enabled: true
+  place: 澄辉坪
+- id: yixuan_11_0
+  agent: 仪玄
+  option_priority:
+  - 看来没救了
+  score: 2.0
+  enabled: true
+  place: 澄辉坪
+- id: yixuan_12_1
+  agent: 仪玄
+  option_priority:
+  - 我师父一定会有办法
+  score: 3.0
+  enabled: true
+  place: 澄辉坪
+- id: yixuan_13_0
+  agent: 仪玄
+  option_priority:
+  - 师父对这种事怎么看？
+  score: 1.0
+  enabled: true
+  place: 光映广场
+- id: yixuan_14_1
+  agent: 仪玄
+  option_priority:
+  - 师父是否有心得？可以教教我！
+  score: 3.0
+  enabled: true
+  place: 光映广场
+- id: yixuan_15_0
+  agent: 仪玄
+  option_priority:
+  - 有时候也很怀念过去
+  score: 1.0
+  enabled: true
+  place: 热望角
+- id: yixuan_16_1
+  agent: 仪玄
+  option_priority:
+  - 我会想起和师父共处的时光
+  score: 3.0
+  enabled: true
+  place: 热望角
+- id: yixuan_17_0
+  agent: 仪玄
+  option_priority:
+  - 原来是这样
+  score: 1.0
+  enabled: true
+  place: 厄匹斯港
+- id: yixuan_18_1
+  agent: 仪玄
+  option_priority:
+  - 我觉得师父的命会很好
+  score: 3.0
+  enabled: true
+  place: 厄匹斯港
+- id: yixuan_19_0
+  agent: 仪玄
+  option_priority:
+  - 只有师父能完成这种静心吧
+  score: 3.0
+  enabled: true
+  place: 澄辉坪
+- id: yixuan_20_1
+  agent: 仪玄
+  option_priority:
+  - 这是训练吗？这是酷刑！
+  score: 1.0
+  enabled: true
+  place: 澄辉坪

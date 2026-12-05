@@ -1,0 +1,198 @@
+- id: ellen_141_snack
+  agent: 艾莲
+  option_priority:
+  - 推荐好吃的零食
+  score: 3.0
+  enabled: true
+  place: 六分街141杂货店
+- id: ellen_ramen_soup
+  agent: 艾莲
+  option_priority:
+  - 甜汤
+  score: 2.0
+  enabled: true
+  place: 六分街拉面馆
+- id: ellen_random_play_truth
+  agent: 艾莲
+  option_priority:
+  - 我以为你早就知道
+  score: 3.0
+  enabled: true
+  place: random play
+- id: ellen_404_tail
+  agent: 艾莲
+  option_priority:
+  - 我可以帮你抱着尾巴
+  score: 3.0
+  enabled: true
+  place: 404live
+- id: ellen_why_register
+  agent: 艾莲
+  option_priority:
+  - 为什么我要注册这个
+  score: 1.0
+  enabled: true
+  place: random play
+  time: 上午
+- id: ellen_part_time_buy
+  agent: 艾莲
+  option_priority:
+  - 艾莲想买什么
+  score: 1.0
+  enabled: true
+  place: 六分街改造店
+  time: 上午
+- id: ellen_gift_return
+  agent: 艾莲
+  option_priority:
+  - 我要回礼
+  score: 3.0
+  enabled: true
+  place: 六分街改造店（上一个后续）
+  time: 上午
+- id: ellen_skip_math
+  agent: 艾莲
+  option_priority:
+  - 居然没逃数学课
+  score: 1.0
+  enabled: true
+  place: 六分街玩具店甘
+- id: ellen_what_happened
+  agent: 艾莲
+  option_priority:
+  - 艾莲，你怎么了
+  score: 1.0
+  enabled: true
+  place: 六分街卡分店
+- id: ellen_not_long_ago
+  agent: 艾莲
+  option_priority:
+  - 不久前
+  score: 1.0
+  enabled: true
+  place: 六分街电玩店
+  time: 上午
+- id: ellen_food
+  agent: 艾莲
+  option_priority:
+  - 美食
+  score: 1.0
+  enabled: true
+  place: 六分街报刊亭
+  time: 上午
+- id: ellen_punk
+  agent: 艾莲
+  option_priority:
+  - 爆逆朋克
+  score: 3.0
+  enabled: true
+  place: 六分街吟游唱针
+  time: 上午
+- id: ellen_yebi
+  agent: 艾莲
+  option_priority:
+  - 耶比
+  score: 3.0
+  enabled: true
+  place: 光映广场的拉面店旁
+  time: 上午
+- id: ellen_recently
+  agent: 艾莲
+  option_priority:
+  - 就在最近
+  score: 3.0
+  enabled: true
+  place: 光映广场KTV门口
+  time: 上午
+- id: ellen_can_try
+  agent: 艾莲
+  option_priority:
+  - 可以试试
+  score: 1.0
+  enabled: true
+  place: 光映广场奶茶店
+- id: ellen_as_you_said
+  agent: 艾莲
+  option_priority:
+  - 我明明照着你说的
+  score: 1.0
+  enabled: true
+  place: 光映广场咖啡店
+  time: 上午
+- id: auto_艾莲_02
+  agent: 艾莲
+  option_priority:
+  - 是什么？
+  score: 2.0
+  enabled: true
+  place: 六分街改装店（上午～夜晚）
+- id: auto_艾莲_03_s1
+  agent: 艾莲
+  option_priority:
+  - 不久前
+  score: 2.0
+  enabled: true
+  place: 六分街电玩店
+- id: auto_艾莲_03_s2
+  agent: 艾莲
+  option_priority:
+  - 请别提这个话题
+  score: 2.0
+  enabled: true
+  place: 六分街电玩店
+- id: auto_艾莲_04_s1
+  agent: 艾莲
+  option_priority:
+  - 互换密码太隐私了…
+  score: 1.0
+  enabled: true
+  place: 六分街Random Play（录像店柜台）
+- id: auto_艾莲_04_s2
+  agent: 艾莲
+  option_priority:
+  - 我以为你早就知道了
+  score: 2.0
+  enabled: true
+  place: 六分街Random Play（录像店柜台）
+- id: auto_艾莲_05_s1
+  agent: 艾莲
+  option_priority:
+  - 奇怪的
+  score: 1.0
+  enabled: true
+  place: 六分街杂货店
+- id: auto_艾莲_05_s2
+  agent: 艾莲
+  option_priority:
+  - 好吃的
+  score: 2.0
+  enabled: true
+  place: 六分街杂货店
+- id: auto_艾莲_06_s1
+  agent: 艾莲
+  option_priority:
+  - 冰汤面
+  score: 3.0
+  enabled: true
+  place: 六分街拉面店
+- id: auto_艾莲_06_s2
+  agent: 艾莲
+  option_priority:
+  - 爆辣汤
+  score: 2.0
+  enabled: true
+  place: 六分街拉面店
+- id: auto_艾莲_06_s3
+  agent: 艾莲
+  option_priority:
+  - 甜汤
+  score: 2.0
+  enabled: true
+  place: 六分街拉面店
+- id: auto_艾莲_07
+  agent: 艾莲
+  option_priority:
+  - 是不是不想太显眼？
+  score: 2.0
+  enabled: true
+  place: 六分街「404」live

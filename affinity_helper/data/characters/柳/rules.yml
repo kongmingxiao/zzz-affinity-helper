@@ -1,0 +1,77 @@
+- id: guide_liu_1
+  agent: 柳
+  option_priority:
+  - 柳的选择也很不错
+  score: 2.0
+  enabled: true
+  place: 邀约·咖啡时光
+- id: guide_liu_2
+  agent: 柳
+  option_priority:
+  - 对空六课真的很受欢迎
+  score: 3.0
+  enabled: true
+  place: 偶遇·光映广场报刊亭
+- id: auto_柳_01
+  agent: 柳
+  option_priority:
+  - 不好意思，本店没有烂片
+  score: 2.0
+  enabled: true
+  place: 六分街RandomPlay 1F柜台
+- id: auto_柳_02
+  agent: 柳
+  option_priority:
+  - 请给我肖像权使用费
+  score: 2.0
+  enabled: true
+  place: 光映广场地铁站
+- id: auto_柳_03
+  agent: 柳
+  option_priority:
+  - 对空六课真受欢迎
+  score: 2.0
+  enabled: true
+  place: 光映广场书报摊旁
+- id: auto_柳_04
+  agent: 柳
+  option_priority:
+  - 身体变得沉重？
+  score: 2.0
+  enabled: true
+  place: 光映广场茶奶店
+- id: auto_柳_05
+  agent: 柳
+  option_priority:
+  - 一定可以
+  score: 2.0
+  enabled: true
+  place: 光映广场杂货店
+- id: auto_柳_06
+  agent: 柳
+  option_priority:
+  - 柳的样子和平时一样
+  score: 2.0
+  enabled: true
+  place: 斯科特哨站前哨区域
+- id: auto_柳_07
+  agent: 柳
+  option_priority:
+  - 百搭的上衣
+  score: 3.0
+  enabled: true
+  place: 光映广场购物中心门口
+- id: auto_柳_08
+  agent: 柳
+  option_priority:
+  - 超级大烂片
+  score: 3.0
+  enabled: true
+  place: 光映广场电影院
+- id: auto_柳_09
+  agent: 柳
+  option_priority:
+  - 柳生病了吗？
+  score: 3.0
+  enabled: true
+  place: 光映广场药房

@@ -1,0 +1,91 @@
+- id: guide_burnice_1
+  agent: 柏妮思
+  option_priority:
+  - 外环掌管燃油的神
+  score: 3.0
+  enabled: true
+  place: 邀约·RandomPlay
+- id: guide_burnice_2
+  agent: 柏妮思
+  option_priority:
+  - 乌龙满满的喜剧片
+  score: 2.0
+  enabled: true
+  place: 邀约·后续
+- id: guide_burnice_3
+  agent: 柏妮思
+  option_priority:
+  - 深刻细腻的文艺片
+  score: 2.0
+  enabled: true
+  place: 邀约·后续
+- id: guide_burnice_4
+  agent: 柏妮思
+  option_priority:
+  - 大老爹喜欢的第三个地方是…？
+  score: 3.0
+  enabled: true
+  place: 偶遇·拉面店
+- id: guide_burnice_5
+  agent: 柏妮思
+  option_priority:
+  - 鸡汤面
+  score: 1.0
+  enabled: true
+  place: 偶遇·拉面店
+- id: auto_柏妮思_01
+  agent: 柏妮思
+  option_priority:
+  - 爱……？
+  score: 3.0
+  enabled: true
+  place: 光映广场HIA旁小巷
+- id: auto_柏妮思_02
+  agent: 柏妮思
+  option_priority:
+  - 怎么突然想到模仿露西…
+  score: 2.0
+  enabled: true
+  place: 光映广场广场江边
+- id: auto_柏妮思_03
+  agent: 柏妮思
+  option_priority:
+  - 下次请小声一点
+  score: 2.0
+  enabled: true
+  place: 光映广场光映商场（上午~夜晚）
+- id: auto_柏妮思_04
+  agent: 柏妮思
+  option_priority:
+  - 一起活下来了
+  score: 3.0
+  enabled: true
+  place: 芭莱大厦前广场步道（深夜）
+- id: auto_柏妮思_05
+  agent: 柏妮思
+  option_priority:
+  - 95%这个数字还是保守了
+  score: 3.0
+  enabled: true
+  place: 芭莱大厦前广场步道
+- id: auto_柏妮思_06
+  agent: 柏妮思
+  option_priority:
+  - 用敌人的鲜血护理
+  score: 3.0
+  enabled: true
+  place: 六分街改装店
+- id: auto_柏妮思_07
+  agent: 柏妮思
+  option_priority:
+  - 购买红伯爵平替
+  score: 2.0
+  enabled: true
+  place: 光映广场141杂货店
+- id: auto_柏妮思_08
+  agent: 柏妮思
+  option_priority:
+  - 我就是法厄同
+  score: 3.0
+  enabled: true
+  place: 光映广场治安局停车场

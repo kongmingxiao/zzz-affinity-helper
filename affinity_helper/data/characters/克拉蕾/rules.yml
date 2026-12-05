@@ -1,0 +1,42 @@
+- id: guide_clary_1
+  agent: 克拉蕾
+  option_priority:
+  - 全力以赴!
+  score: 3.0
+  enabled: true
+  place: 邀约·艾玫尔中央公园（棋道争锋）
+- id: guide_clary_2
+  agent: 克拉蕾
+  option_priority:
+  - 我非常感兴趣！
+  score: 3.0
+  enabled: true
+  place: 邀约·熔光馆（家丑外扬）
+- id: guide_clary_3
+  agent: 克拉蕾
+  option_priority:
+  - 当然，克拉蕾很厉害的！
+  score: 3.0
+  enabled: true
+  place: 邀约·焦点剧场（形象管理）
+- id: guide_clary_4_s1
+  agent: 克拉蕾
+  option_priority:
+  - 选择轻松日常的电影
+  score: 3.0
+  enabled: true
+  place: 邀约·琥珀馆（失眠烦恼）｜选项原文：（选择轻松日常的电影）
+- id: guide_clary_4_s2
+  agent: 克拉蕾
+  option_priority:
+  - 轻松日常
+  score: 3.0
+  enabled: true
+  place: 邀约·琥珀馆（失眠烦恼）｜选项原文：（选择轻松日常的电影）
+- id: auto_克拉蕾_05
+  agent: 克拉蕾
+  option_priority:
+  - 全力以赴！
+  score: 3.0
+  enabled: true
+  place: 艾玫尔中央公园

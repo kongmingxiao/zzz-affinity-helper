@@ -1,0 +1,49 @@
+- id: auto_扳机_01
+  agent: 扳机
+  option_priority:
+  - 我们是托付后背的同伴
+  score: 3.0
+  enabled: true
+  place: 芭莱大厦前江边平台
+- id: auto_扳机_03
+  agent: 扳机
+  option_priority:
+  - 最重要的是对红豆包的喜爱本身
+  score: 3.0
+  enabled: true
+  place: 光映广场杂货店
+- id: auto_扳机_04
+  agent: 扳机
+  option_priority:
+  - 没收那1000丁尼，比我良心
+  score: 3.0
+  enabled: true
+  place: 野火镇上层区域
+- id: auto_扳机_05
+  agent: 扳机
+  option_priority:
+  - 那台接触不良的电视还在喔
+  score: 3.0
+  enabled: true
+  place: 六分街RandomPlay
+- id: auto_扳机_06
+  agent: 扳机
+  option_priority:
+  - 我希望你也能得到放松
+  score: 3.0
+  enabled: true
+  place: 光映广场按摩店
+- id: auto_扳机_07
+  agent: 扳机
+  option_priority:
+  - 下次我来下厨吧！
+  score: 3.0
+  enabled: true
+  place: 野火镇
+- id: auto_扳机_08
+  agent: 扳机
+  option_priority:
+  - 总感觉旋律有点…不一样？
+  score: 3.0
+  enabled: true
+  place: 厄匹斯港1号码头

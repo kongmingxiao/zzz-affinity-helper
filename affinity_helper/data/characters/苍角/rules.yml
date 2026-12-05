@@ -1,0 +1,49 @@
+- id: auto_苍角_01
+  agent: 苍角
+  option_priority:
+  - 期待的重压…
+  score: 2.0
+  enabled: true
+  place: 光映广场停车场外
+- id: auto_苍角_02
+  agent: 苍角
+  option_priority:
+  - 我喜欢苍角…
+  score: 2.0
+  enabled: true
+  place: 光映广场拉面店
+- id: auto_苍角_03
+  agent: 苍角
+  option_priority:
+  - 苍角食量很大，不怕浪费
+  score: 2.0
+  enabled: true
+  place: 厄匹斯港薯条摊
+- id: auto_苍角_04
+  agent: 苍角
+  option_priority:
+  - 吃一样的
+  score: 3.0
+  enabled: true
+  place: 六分街—
+- id: auto_苍角_05
+  agent: 苍角
+  option_priority:
+  - 清汤锅
+  score: 3.0
+  enabled: true
+  place: 光映广场—
+- id: auto_苍角_06
+  agent: 苍角
+  option_priority:
+  - 欢快儿童片
+  score: 3.0
+  enabled: true
+  place: 光映广场—
+- id: auto_苍角_07
+  agent: 苍角
+  option_priority:
+  - 好啊
+  score: 3.0
+  enabled: true
+  place: H.A.N.D总部—

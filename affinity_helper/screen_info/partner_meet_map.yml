@@ -1,0 +1,50 @@
+# 赴约地图画面区域（插件自带，自动注册到 screen_loader）。
+# 用途：手机上点了「开始邀约同行」/「出发!」之后，地图里写着约在哪个地点、和谁约。
+# 插件只用这块区域「读地点、判断地图开着」，绝不点「前往」——走路交给玩家自己，
+# 用户要求：屏幕上提示地点，玩家自己走过去，出现好感度对话后插件才接手选选项。
+# 坐标按 1080p 基准，从 samples/地图/地图_邀约_热望角_带前往.png（原 4c9e…，1919x1052）换算；
+# 只有「前往」「快捷导航」两处是截图 OCR 实测过的，其余实机前请校准。
+screen_id: affinity_partner_meet_map
+screen_name: 赴约地图
+pc_alt: false
+area_list:
+# 地图左上角的地点名（例：热望角）
+- area_name: 地点-标题
+  id_mark: false
+  pc_rect:
+  - 130
+  - 20
+  - 460
+  - 80
+  text: ''
+  lcs_percent: 0.5
+# 右侧「和 X 的相遇」说明卡（用来取「和谁对话」）
+- area_name: 卡片-相遇
+  id_mark: false
+  pc_rect:
+  - 1350
+  - 105
+  - 1800
+  - 290
+  text: ''
+  lcs_percent: 0.5
+# 右上角「快捷导航」——有它就说明地图开着
+- area_name: 地图-快捷导航
+  id_mark: false
+  pc_rect:
+  - 1490
+  - 25
+  - 1665
+  - 80
+  text: 快捷导航
+  lcs_percent: 0.5
+# 右下角「前往」按钮——只用来判断地图开着，代码里绝不点这个按钮
+- area_name: 按钮-前往
+  id_mark: false
+  pc_rect:
+  - 1580
+  - 880
+  - 1710
+  - 970
+  text: 前往
+  lcs_percent: 0.5

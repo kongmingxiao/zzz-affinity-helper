@@ -1,0 +1,131 @@
+- id: lycaon_invite_come_here
+  agent: 莱卡恩
+  option_priority:
+  - 那就来我这里吧
+  score: 3.0
+  enabled: true
+- id: lycaon_invite_take_it
+  agent: 莱卡恩
+  option_priority:
+  - 那我就收下了
+  score: 3.0
+  enabled: true
+- id: auto_莱卡恩_01
+  agent: 莱卡恩
+  option_priority:
+  - 嗷呜听不懂你的话？
+  score: 3.0
+  enabled: true
+  place: 六分街书报摊
+- id: auto_莱卡恩_02
+  agent: 莱卡恩
+  option_priority:
+  - 小孩子不懂事，画着玩的
+  score: 3.0
+  enabled: true
+  place: 六分街杂货店旁
+- id: auto_莱卡恩_03
+  agent: 莱卡恩
+  option_priority:
+  - 我和莱卡恩一起去吧
+  score: 3.0
+  enabled: true
+  place: 六分街地铁站（时段：上午～夜晚）
+- id: auto_莱卡恩_04
+  agent: 莱卡恩
+  option_priority:
+  - 百合花
+  score: 3.0
+  enabled: true
+  place: 光映广场花店（时段：上午～夜晚）
+- id: auto_莱卡恩_05_s1
+  agent: 莱卡恩
+  option_priority:
+  - 不是也不错吗？
+  score: 3.0
+  enabled: true
+  place: 光映广场游乐区（时段：凌晨）
+- id: auto_莱卡恩_05_s2
+  agent: 莱卡恩
+  option_priority:
+  - 谢谢你的关心
+  score: 3.0
+  enabled: true
+  place: 光映广场游乐区（时段：凌晨）
+- id: auto_莱卡恩_06_s1
+  agent: 莱卡恩
+  option_priority:
+  - 帮我也梳梳吧！
+  score: 3.0
+  enabled: true
+  place: 光映广场美发沙龙旁
+- id: auto_莱卡恩_06_s2
+  agent: 莱卡恩
+  option_priority:
+  - 真的吗？
+  score: 3.0
+  enabled: true
+  place: 光映广场美发沙龙旁
+- id: auto_莱卡恩_08_s1
+  agent: 莱卡恩
+  option_priority:
+  - 是谁要挖我墙角？
+  score: 3.0
+  enabled: true
+  place: 光映广场步行区域（时段：上午～夜晚）
+- id: auto_莱卡恩_08_s2
+  agent: 莱卡恩
+  option_priority:
+  - 哦，没错，我就是他的主人！
+  score: 3.0
+  enabled: true
+  place: 光映广场步行区域（时段：上午～夜晚）
+- id: auto_莱卡恩_09_s1
+  agent: 莱卡恩
+  option_priority:
+  - 这个家没你不行
+  score: 3.0
+  enabled: true
+  place: 光映广场光映商场（时段：上午～夜晚）
+- id: auto_莱卡恩_09_s2
+  agent: 莱卡恩
+  option_priority:
+  - 我也喜欢自己买菜
+  score: 3.0
+  enabled: true
+  place: 光映广场光映商场（时段：上午～夜晚）
+- id: auto_莱卡恩_10
+  agent: 莱卡恩
+  option_priority:
+  - 不如给我吧
+  score: 3.0
+  enabled: true
+  place: 光映广场拉面店外
+- id: auto_莱卡恩_12
+  agent: 莱卡恩
+  option_priority:
+  - 这怎么好意思
+  score: 3.0
+  enabled: true
+  place: 六分街RandomPlay
+- id: auto_莱卡恩_13
+  agent: 莱卡恩
+  option_priority:
+  - 让我拍照留念
+  score: 3.0
+  enabled: true
+  place: 光映广场光映广场
+- id: auto_莱卡恩_14
+  agent: 莱卡恩
+  option_priority:
+  - 一起走走吧
+  score: 3.0
+  enabled: true
+  place: 光映广场江边步道
+- id: auto_莱卡恩_15
+  agent: 莱卡恩
+  option_priority:
+  - 《月光下的罪孽》
+  score: 3.0
+  enabled: true
+  place: 光映广场电影院

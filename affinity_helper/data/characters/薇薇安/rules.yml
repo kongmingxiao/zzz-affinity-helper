@@ -1,0 +1,70 @@
+- id: auto_薇薇安_01
+  agent: 薇薇安
+  option_priority:
+  - 我也这么认为
+  score: 3.0
+  enabled: true
+  place: 六分街RandomPlay 柜台
+- id: auto_薇薇安_02
+  agent: 薇薇安
+  option_priority:
+  - 不要胡乱猜测…
+  score: 3.0
+  enabled: true
+  place: 光映广场书报摊
+- id: auto_薇薇安_03
+  agent: 薇薇安
+  option_priority:
+  - 我答应你
+  score: 3.0
+  enabled: true
+  place: 光映广场咖啡店
+- id: auto_薇薇安_04
+  agent: 薇薇安
+  option_priority:
+  - 薇薇安以前好辛苦
+  score: 3.0
+  enabled: true
+  place: 光映广场游乐区
+- id: auto_薇薇安_05
+  agent: 薇薇安
+  option_priority:
+  - 够、够了吧？
+  score: 3.0
+  enabled: true
+  place: 光映广场治安署门口
+- id: auto_薇薇安_06
+  agent: 薇薇安
+  option_priority:
+  - 薇薇安健康我才会安心
+  score: 3.0
+  enabled: true
+  place: 光映广场药房
+- id: auto_薇薇安_07
+  agent: 薇薇安
+  option_priority:
+  - 讲一个你最喜欢的吧
+  score: 3.0
+  enabled: true
+  place: 六分街RandomPlay 卧室
+- id: auto_薇薇安_08
+  agent: 薇薇安
+  option_priority:
+  - 要和你一样的
+  score: 3.0
+  enabled: true
+  place: 光映广场朝露花店
+- id: auto_薇薇安_09
+  agent: 薇薇安
+  option_priority:
+  - 会离开新艾利都
+  score: 3.0
+  enabled: true
+  place: 厄匹斯港薯条摊
+- id: auto_薇薇安_10
+  agent: 薇薇安
+  option_priority:
+  - 动作类吧
+  score: 3.0
+  enabled: true
+  place: 热望角塔维斯

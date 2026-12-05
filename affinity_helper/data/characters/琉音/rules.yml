@@ -1,0 +1,49 @@
+- id: guide_liuyin_1
+  agent: 琉音
+  option_priority:
+  - 感谢体贴的小客服
+  score: 3.0
+  enabled: true
+  place: 邀约·厄匹斯港（当心海鸥来袭）
+- id: guide_liuyin_2
+  agent: 琉音
+  option_priority:
+  - 让我当你的回音吧
+  score: 3.0
+  enabled: true
+  place: 邀约·绮梦度假村（就算大海不曾回答）
+- id: guide_liuyin_3
+  agent: 琉音
+  option_priority:
+  - 碰上烦心事了
+  score: 3.0
+  enabled: true
+  place: 邀约·澄辉坪平心堂门口
+- id: guide_liuyin_4
+  agent: 琉音
+  option_priority:
+  - 我也想记录琉音的作战呢
+  score: 3.0
+  enabled: true
+  place: 邀约·澄辉坪观览道传送点
+- id: guide_liuyin_5
+  agent: 琉音
+  option_priority:
+  - 今天不以客服形态出击？
+  score: 3.0
+  enabled: true
+  place: 邀约·六分街报刊亭
+- id: auto_琉音_06
+  agent: 琉音
+  option_priority:
+  - 碰上烦心事了?
+  score: 2.0
+  enabled: true
+  place: 澄辉坪平心堂
+- id: auto_琉音_08
+  agent: 琉音
+  option_priority:
+  - 今天不以客服形态出击?
+  score: 2.0
+  enabled: true
+  place: 六分街报刊亭

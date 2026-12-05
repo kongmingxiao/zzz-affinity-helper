@@ -1,0 +1,34 @@
+# 好感度助手选项规则表（内置基线）
+#
+# 本文件只提供格式说明和示例，示例条目默认关闭（enabled: false），不会生效。
+# 插件不预置任何“标准答案”：不同角色的好感度事件、不同选项的效果需要玩家自己确认。
+# 想让规则生效，请在插件数据目录的 affinity_rules.user.yml 中按相同格式填写并设 enabled: true。
+# 数据目录位置：运行目录下的 plugin_data/affinity_helper/。
+#
+# 字段说明：
+#   id              规则唯一标识；用户表里同 id 的条目会覆盖这里的内置条目
+#   agent           角色名，支持模糊匹配；填 * 表示对所有角色生效
+#   option_priority 有序关键词列表，越靠前得分越高；选项文本包含关键词即命中
+#   score           一条规则的基础分（数值）；命中靠前关键词会乘以更大的权重
+#   enabled         true 才生效
+#
+# 打分方式：对每个选项，累加所有匹配角色且启用规则的得分；关键词在列表里位置越靠前，
+# 得分越高（第一项权重最大）。得分最高的选项被选中；同分时先出现的规则、屏幕上靠上的
+# 选项优先。没有任何规则命中时，按设置里的未知选项（默认第一个）点击。
+#
+# 示例（全部关闭，仅演示格式）：
+- id: example_any_affection
+  agent: '*'
+  option_priority:
+    - 关于
+    - 聊聊
+  score: 1.0
+  enabled: false
+
+- id: example_named_agent
+  agent: 安比
+  option_priority:
+    - 一起
+    - 训练
+  score: 2.0
+  enabled: false

@@ -1,0 +1,171 @@
+- id: nicole_newsstand_limited
+  agent: 妮可
+  option_priority:
+  - 你一定能买到限定版
+  score: 3.0
+  enabled: true
+- id: nicole_ramen_opportunity
+  agent: 妮可
+  option_priority:
+  - 你发现了商机
+  score: 1.0
+  enabled: true
+- id: nicole_comic_congrats
+  agent: 妮可
+  option_priority:
+  - 恭喜恭喜
+  score: 1.0
+  enabled: true
+- id: nicole_comic_order
+  agent: 妮可
+  option_priority:
+  - 我帮你订吧
+  score: 1.0
+  enabled: true
+- id: nicole_coffee_quiet
+  agent: 妮可
+  option_priority:
+  - 很小声
+  score: 1.0
+  enabled: true
+- id: nicole_gacha_left
+  agent: 妮可
+  option_priority:
+  - 左边的
+  score: 3.0
+  enabled: true
+- id: nicole_coffee_right
+  agent: 妮可
+  option_priority:
+  - 妮可说得对
+  score: 1.0
+  enabled: true
+- id: nicole_buy_ramen
+  agent: 妮可
+  option_priority:
+  - 我这就去买
+  score: 1.0
+  enabled: true
+- id: nicole_cover_you
+  agent: 妮可
+  option_priority:
+  - 我掩护你
+  score: 1.0
+  enabled: true
+  place: 靠近六分街自动贩卖机
+  time: 上午
+- id: nicole_heard
+  agent: 妮可
+  option_priority:
+  - 听说了
+  score: 1.0
+  enabled: true
+  place: 进入六分街报刊亭退出
+  time: 上午
+- id: nicole_fate
+  agent: 妮可
+  option_priority:
+  - 确实有缘分
+  score: 1.0
+  enabled: true
+  place: 六分街141杂货店门口
+- id: nicole_review
+  agent: 妮可
+  option_priority:
+  - 是我给你刷的好评
+  score: 1.0
+  enabled: true
+  place: 进入六分街咖啡店退出
+- id: nicole_rumor
+  agent: 妮可
+  option_priority:
+  - 都是谣言而已
+  score: 1.0
+  enabled: true
+  place: 靠近六分街自动贩卖机
+  time: 上午
+- id: nicole_help_ramen_big
+  agent: 妮可
+  option_priority:
+  - 帮妮可买拉面
+  score: 3.0
+  enabled: true
+  place: random play门
+  time: 下午
+- id: guide_nicole_1
+  agent: 妮可
+  option_priority:
+  - 一起去盒吧——左边
+  score: 2.0
+  enabled: true
+  place: 邀约·玩具店
+- id: guide_nicole_2
+  agent: 妮可
+  option_priority:
+  - 我只是相信你们
+  score: 2.0
+  enabled: true
+  place: 偶遇·咖啡店
+- id: auto_妮可_01
+  agent: 妮可
+  option_priority:
+  - 完全没有生意…
+  score: 3.0
+  enabled: true
+  place: 六分街从RandomPlay出来
+- id: auto_妮可_02
+  agent: 妮可
+  option_priority:
+  - 还不错吧
+  score: 2.0
+  enabled: true
+  place: 六分街从RandomPlay出来
+- id: auto_妮可_03
+  agent: 妮可
+  option_priority:
+  - 我掩护你！
+  score: 2.0
+  enabled: true
+  place: 六分街杂货店旁
+- id: auto_妮可_04
+  agent: 妮可
+  option_priority:
+  - 都是谣言
+  score: 2.0
+  enabled: true
+  place: 六分街杂货店旁
+- id: auto_妮可_05
+  agent: 妮可
+  option_priority:
+  - 竟然这么厉害
+  score: 2.0
+  enabled: true
+  place: 六分街杂货店
+- id: auto_妮可_06
+  agent: 妮可
+  option_priority:
+  - 确实挺有缘分
+  score: 2.0
+  enabled: true
+  place: 六分街杂货店
+- id: auto_妮可_07
+  agent: 妮可
+  option_priority:
+  - 请小朋友吃面了吗
+  score: 3.0
+  enabled: true
+  place: 六分街从拉面店出来
+- id: auto_妮可_08
+  agent: 妮可
+  option_priority:
+  - 恭喜你！
+  score: 3.0
+  enabled: true
+  place: 六分街从咖啡店出来
+- id: auto_妮可_09
+  agent: 妮可
+  option_priority:
+  - 请妮可吃拉面
+  score: 3.0
+  enabled: true
+  place: 六分街拉面店

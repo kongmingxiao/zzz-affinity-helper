@@ -1,0 +1,91 @@
+- id: guide_verina_1
+  agent: 维琳娜
+  option_priority:
+  - 有条不紊，如沐春风？
+  score: 2.0
+  enabled: true
+  place: 邀约·算枢广场
+- id: guide_verina_2
+  agent: 维琳娜
+  option_priority:
+  - 原来精灵真的存在
+  score: 2.0
+  enabled: true
+  place: 邀约·中央公园
+- id: guide_verina_3
+  agent: 维琳娜
+  option_priority:
+  - 你是我的…家长？
+  score: 2.0
+  enabled: true
+  place: 邀约·奥蕾莉亚学院
+- id: guide_verina_4
+  agent: 维琳娜
+  option_priority:
+  - 先搬救兵
+  score: 2.0
+  enabled: true
+  place: 邀约·酣然蓝调
+- id: guide_verina_5
+  agent: 维琳娜
+  option_priority:
+  - 实在不行我给你吧…
+  score: 2.0
+  enabled: true
+  place: 偶遇·片刻闲
+- id: guide_verina_6
+  agent: 维琳娜
+  option_priority:
+  - 长期来看，效率更高
+  score: 2.0
+  enabled: true
+  place: 偶遇·琥珀馆旁
+- id: guide_weilina_1
+  agent: 维琳娜
+  option_priority:
+  - 原来精灵真的存在啊！
+  score: 3.0
+  enabled: true
+  place: 邀约·中央公园（传说的起点）
+- id: guide_weilina_2
+  agent: 维琳娜
+  option_priority:
+  - 先搬救兵！
+  score: 3.0
+  enabled: true
+  place: 邀约·酣然蓝调（夜色微醺）
+- id: guide_weilina_3
+  agent: 维琳娜
+  option_priority:
+  - 实在不行我给你吧...
+  score: 3.0
+  enabled: true
+  place: 偶遇·咖啡店
+- id: auto_维琳娜·艾嘉德_01
+  agent: 维琳娜
+  option_priority:
+  - 原来精灵真的存在啊！
+  score: 3.0
+  enabled: true
+  place: 中央公园
+- id: auto_维琳娜·艾嘉德_02
+  agent: 维琳娜
+  option_priority:
+  - 有条不紊，如沐春风？
+  score: 3.0
+  enabled: true
+  place: 算枢广场
+- id: auto_维琳娜·艾嘉德_03
+  agent: 维琳娜
+  option_priority:
+  - 先搬救兵！
+  score: 3.0
+  enabled: true
+  place: 酣然蓝调
+- id: auto_维琳娜·艾嘉德_04
+  agent: 维琳娜
+  option_priority:
+  - 你是我的…家长？
+  score: 3.0
+  enabled: true
+  place: 奥蕾莉亚学院

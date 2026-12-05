@@ -1,0 +1,63 @@
+- id: guide_caesar_1
+  agent: 凯撒
+  option_priority:
+  - 那我们去打游戏吧！
+  score: 2.0
+  enabled: true
+  place: 邀约·打游戏
+- id: guide_caesar_2
+  agent: 凯撒
+  option_priority:
+  - 咱们配合得很不错！
+  score: 3.0
+  enabled: true
+  place: 邀约·打游戏
+- id: guide_caesar_3
+  agent: 凯撒
+  option_priority:
+  - 凯撒是个好老师
+  score: 2.0
+  enabled: true
+  place: 偶遇·HIA俱乐部门口
+- id: guide_caesar_4
+  agent: 凯撒
+  option_priority:
+  - 许愿能一直能和凯撒做朋友
+  score: 2.0
+  enabled: true
+  place: 偶遇·祈愿事件
+- id: guide_caesar_5
+  agent: 凯撒
+  option_priority:
+  - 看来你不尝试针灸了！
+  score: 2.0
+  enabled: true
+  place: 偶遇·随机事件
+- id: auto_凯撒_01
+  agent: 凯撒
+  option_priority:
+  - 稍等，请你喝瓶饮料！
+  score: 2.0
+  enabled: true
+  place: 芭莱大厦前广场步道-贩卖机
+- id: auto_凯撒_02
+  agent: 凯撒
+  option_priority:
+  - 你对大家很有耐心
+  score: 2.0
+  enabled: true
+  place: 光映广场HIA俱乐部
+- id: auto_凯撒_03
+  agent: 凯撒
+  option_priority:
+  - 许愿能一直和凯撒当朋友
+  score: 2.0
+  enabled: true
+  place: 野火镇上层区域
+- id: auto_凯撒_04
+  agent: 凯撒
+  option_priority:
+  - 不辛苦，毕竟能见到凯撒
+  score: 3.0
+  enabled: true
+  place: 野火镇下层区域

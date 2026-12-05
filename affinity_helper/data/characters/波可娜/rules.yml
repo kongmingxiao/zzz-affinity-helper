@@ -1,0 +1,42 @@
+- id: auto_波可娜_01
+  agent: 波可娜
+  option_priority:
+  - 来份500丁尼的吧
+  score: 3.0
+  enabled: true
+  place: 六分街书报摊
+- id: auto_波可娜_02
+  agent: 波可娜
+  option_priority:
+  - 我只是怕你惹上什么麻烦了！
+  score: 3.0
+  enabled: true
+  place: 芭莱大厦前喵吉长官
+- id: auto_波可娜_03
+  agent: 波可娜
+  option_priority:
+  - 刚才看见她离开阵子了
+  score: 3.0
+  enabled: true
+  place: 野火镇下层区域
+- id: auto_波可娜_04
+  agent: 波可娜
+  option_priority:
+  - 好吧我去买，你好好排队！
+  score: 3.0
+  enabled: true
+  place: 热望角滑板区
+- id: auto_波可娜_05
+  agent: 波可娜
+  option_priority:
+  - 不好意思，我无法苟同
+  score: 3.0
+  enabled: true
+  place: 光映广场光映商场
+- id: auto_波可娜_06
+  agent: 波可娜
+  option_priority:
+  - 既然约好了，再等等吧
+  score: 3.0
+  enabled: true
+  place: 热望角休闲区域

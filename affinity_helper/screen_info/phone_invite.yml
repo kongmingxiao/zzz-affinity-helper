@@ -1,0 +1,108 @@
+# 手机邀约画面区域（插件自带，自动注册到 screen_loader）。
+# 坐标按 1080p 基准估算，来源是 samples/phone/ 里两张非 1080p 截图的等比例放大。
+# 实机运行前请按实际画面校准这些矩形；OCR 判据文字集中在 operation/phone_invite.py 顶部，方便修改。
+screen_id: affinity_phone_invite
+screen_name: 手机邀约
+pc_alt: false
+area_list:
+- area_name: 标题-手机
+  id_mark: false
+  pc_rect:
+  - 412
+  - 148
+  - 616
+  - 218
+  text: knock knock
+  lcs_percent: 0.5
+- area_name: 剩余邀约
+  id_mark: false
+  pc_rect:
+  - 620
+  - 190
+  - 900
+  - 290
+  text: ''
+  lcs_percent: 0.5
+- area_name: 联系人列表
+  id_mark: false
+  pc_rect:
+  - 130
+  - 250
+  - 660
+  - 990
+  text: ''
+  lcs_percent: 0.5
+- area_name: 按钮-邀约
+  id_mark: false
+  pc_rect:
+  - 1080
+  - 700
+  - 1300
+  - 810
+  text: 邀约
+  lcs_percent: 0.5
+- area_name: 按钮-密友同行
+  id_mark: false
+  pc_rect:
+  - 1040
+  - 820
+  - 1300
+  - 930
+  text: 密友同行
+  lcs_percent: 0.5
+- area_name: 按钮-关闭手机
+  id_mark: false
+  pc_rect:
+  - 1462
+  - 130
+  - 1580
+  - 246
+  text: ''
+  lcs_percent: 0.5
+- area_name: 邀约对话-选项栏
+  id_mark: false
+  pc_rect:
+  - 790
+  - 380
+  - 1474
+  - 720
+  text: ''
+  lcs_percent: 0.5
+# 对话文本框：照委托助手的「区域-短信-文本框」。没有白色选项条时点这里最下方那条文字，
+# 0.3 秒一次，连点能把手机聊天快速往下推（最新消息总在最下方）。
+- area_name: 邀约对话-文本框
+  id_mark: false
+  pc_rect:
+  - 790
+  - 314
+  - 1474
+  - 920
+  text: ''
+  lcs_percent: 0.5
+- area_name: 邀约时段
+  id_mark: false
+  pc_rect:
+  - 820
+  - 650
+  - 1450
+  - 740
+  text: ''
+  lcs_percent: 0.5
+- area_name: 邀约时段-加入日程
+  id_mark: false
+  pc_rect:
+  - 1040
+  - 725
+  - 1230
+  - 800
+  text: ''
+  lcs_percent: 0.5
+- area_name: 按钮-页签联系人
+  id_mark: false
+  pc_rect:
+  - 378
+  - 248
+  - 466
+  - 320
+  text: ''
+  lcs_percent: 0.5

@@ -1,0 +1,21 @@
+- id: guide_alice_1
+  agent: 爱丽丝
+  option_priority:
+  - 一起享受音乐吧
+  score: 2.0
+  enabled: true
+  place: 邀约·音乐节舞台
+- id: guide_alice_2
+  agent: 爱丽丝
+  option_priority:
+  - 很适合你
+  score: 2.0
+  enabled: true
+  place: 邀约·泳装店
+- id: guide_alice_3
+  agent: 爱丽丝
+  option_priority:
+  - 看起来很有意思
+  score: 2.0
+  enabled: true
+  place: 邀约·冲浪用品店

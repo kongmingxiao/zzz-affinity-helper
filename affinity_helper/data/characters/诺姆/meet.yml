@@ -1,0 +1,21 @@
+places:
+- place: 算枢广场
+  spot:
+  - 邀约
+- place: 贝肯福德街
+  spot:
+  - 邀约
+- place: 中央公园
+  spot:
+  - 邀约
+- place: 琥珀馆
+  spot:
+  - 邀约
+- place: 电波走廊
+  spot:
+  - 偶遇
+- place: 酣然蓝调
+  spot:
+  - 偶遇
+- place: 片刻闲附近
+  spot: []

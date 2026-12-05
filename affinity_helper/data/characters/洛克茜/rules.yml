@@ -1,0 +1,35 @@
+- id: guide_rockxy_1
+  agent: 洛克茜
+  option_priority:
+  - 有很多的海鸥！
+  score: 3.0
+  enabled: true
+  place: 邀约·维尔乌姆（岸边的波浪）
+- id: guide_rockxy_2
+  agent: 洛克茜
+  option_priority:
+  - 我也想和你一起坐！
+  score: 3.0
+  enabled: true
+  place: 邀约·齿轮街（齿轮是工匠的琴键）
+- id: guide_rockxy_3
+  agent: 洛克茜
+  option_priority:
+  - 洛克茜的生活方式也很好
+  score: 3.0
+  enabled: true
+  place: 邀约·艾玫尔中央公园（哥特系也要多晒晒太阳）
+- id: auto_洛克茜_04
+  agent: 洛克茜
+  option_priority:
+  - 洛克茜当时也更开心么？
+  score: 3.0
+  enabled: true
+  place: 布亚斯特城区（「你家」）
+- id: auto_洛克茜_05
+  agent: 洛克茜
+  option_priority:
+  - 我也想和你一起坐
+  score: 3.0
+  enabled: true
+  place: 布亚斯特城区齿轮街

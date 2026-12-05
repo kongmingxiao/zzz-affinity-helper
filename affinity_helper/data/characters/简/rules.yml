@@ -1,0 +1,105 @@
+- id: guide_jane_1
+  agent: 简
+  option_priority:
+  - 喜欢看喜剧片
+  score: 3.0
+  enabled: true
+  place: 邀约·电影院《咖啡伴侣》
+- id: guide_jane_2
+  agent: 简
+  option_priority:
+  - 觉得不好看？彻底放松
+  score: 3.0
+  enabled: true
+  place: 邀约·电影院《咖啡伴侣》
+- id: auto_简_04_s1
+  agent: 简
+  option_priority:
+  - 你明明也在吃！
+  score: 2.0
+  enabled: true
+  place: 六分街拉面店
+- id: auto_简_04_s2
+  agent: 简
+  option_priority:
+  - 拉面在深夜格外好吃…
+  score: 3.0
+  enabled: true
+  place: 六分街拉面店
+- id: auto_简_05_s1
+  agent: 简
+  option_priority:
+  - 你东西掉了？
+  score: 3.0
+  enabled: true
+  place: 六分街杂货店贩卖机旁（上午～夜晚）
+- id: auto_简_05_s2
+  agent: 简
+  option_priority:
+  - 你也翻垃圾桶？
+  score: 1.0
+  enabled: true
+  place: 六分街杂货店贩卖机旁（上午～夜晚）
+- id: auto_简_06_s1
+  agent: 简
+  option_priority:
+  - 有点事…
+  score: 1.0
+  enabled: true
+  place: 六分街地铁站
+- id: auto_简_06_s2
+  agent: 简
+  option_priority:
+  - 休息一下！
+  score: 2.0
+  enabled: true
+  place: 六分街地铁站
+- id: auto_简_07_s1
+  agent: 简
+  option_priority:
+  - 你不会是开锁吗…
+  score: 3.0
+  enabled: true
+  place: 芭莱大厦前河滨广场（上午～夜晚）
+- id: auto_简_07_s2
+  agent: 简
+  option_priority:
+  - 你的工作好辛苦…
+  score: 2.0
+  enabled: true
+  place: 芭莱大厦前河滨广场（上午～夜晚）
+- id: auto_简_08_s1
+  agent: 简
+  option_priority:
+  - 《最终之拳》
+  score: 2.0
+  enabled: true
+  place: 六分街RandomPlay
+- id: auto_简_08_s2
+  agent: 简
+  option_priority:
+  - 《卡尔一家》
+  score: 2.0
+  enabled: true
+  place: 六分街RandomPlay
+- id: auto_简_09
+  agent: 简
+  option_priority:
+  - 不会！
+  score: 2.0
+  enabled: true
+  place: 光映广场电影院
+- id: auto_简_10
+  agent: 简
+  option_priority:
+  - 有难搞的奇怪客人…
+  score: 1.0
+  enabled: true
+  place: 光映广场拉面店
+- id: auto_简_11
+  agent: 简
+  option_priority:
+  - 有人检举店里的录影带…
+  score: 2.0
+  enabled: true
+  place: 新艾利都治安局治安局光映分署
