@@ -7,6 +7,10 @@
 
 全程不联网、不上传任何数据，规则和日志都只存在你自己电脑上。
 
+## 反馈问题
+
+请到 [GitHub Issues](https://github.com/kongmingxiao/zzz-affinity-helper/issues) 提 issue。反馈时请附上**日志、程序保存的现场截图和设置页截图**（记得给自己的 UID 打码）。
+
 ---
 
 ## 适用前提
