@@ -23,15 +23,31 @@ PET_BLOCK_AGENTS = ('小黑', '猫')
 HURT_WORDS = ('受伤', '伤口', '包扎', '敷药', '疼', '瘀', '淤')
 
 
+_AGENT_STRIP_CHARS = ' \u3000·・•．.、●○◆◇▲△「」『』《》〈〉（）()[]【】'
+
+
+def _plain_agent(name: str) -> str:
+    """去掉名字里的间隔号和括号，两边都归一化再比。
+
+    规则文件里可以写带间隔号的全名（「德蕾琪娜·挽昼」），画面上读到的名字不带，
+    不归一化就会全等和模糊匹配都落空，规则永远用不上。
+    """
+    for ch in _AGENT_STRIP_CHARS:
+        name = name.replace(ch, '')
+    return name
+
+
 def _agent_matches(rule_agent: str, agent: str) -> bool:
     """判断规则里的角色名是否匹配当前角色：通配符、全等或模糊匹配。"""
     if not rule_agent or not agent:
         return False
     if rule_agent == RULE_AGENT_ALL:
         return True
-    if rule_agent == agent:
+    plain_rule = _plain_agent(rule_agent)
+    plain_agent = _plain_agent(agent)
+    if plain_rule == plain_agent:
         return True
-    return difflib.SequenceMatcher(None, rule_agent, agent).ratio() >= _AGENT_MATCH_CUTOFF
+    return difflib.SequenceMatcher(None, plain_rule, plain_agent).ratio() >= _AGENT_MATCH_CUTOFF
 
 
 def _rule_score(option: str, rule: dict[str, Any]) -> float:

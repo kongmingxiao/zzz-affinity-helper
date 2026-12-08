@@ -496,7 +496,7 @@ class AffinityHelperApp(StoryModeMixin, ZApplication):
     def _handle_companion_end(self, screen) -> OperationRoundResult | None:
         """认出「同行结束」那屏就处理掉；不是就返回 None。
 
-        「是否结束与××的同行邀约?」→ 点「确认」，这一轮同行结束（按聊完收工）。
+        「是否结束与××的同行？」→ 点「确认」，这一轮同行结束（按聊完收工）。
         「退出同行」由玩家自己点：实测游戏里那一栏插件认不到，也不去乱点。
 
         这屏是暗底画面，会被当成「加载动画」干等到超时，所以必须放在
@@ -528,7 +528,7 @@ class AffinityHelperApp(StoryModeMixin, ZApplication):
         - 暗但有成片亮内容（加载图标、进度条、文字）→ 是加载动画，等它自己过去；
         - 其它 → 原来的「等对话 / 超时」。
         """
-        # 先认「同行结束」那两屏（「邀约同行/退出同行」→「是否结束与××的同行邀约?」）。
+        # 先认「同行结束」那两屏（「邀约同行/退出同行」→「是否结束与××的同行？」）。
         # 它们都是暗底画面，放到下面会被当成「加载动画」一直干等。
         end_result = self._handle_companion_end(screen)
         if end_result is not None:

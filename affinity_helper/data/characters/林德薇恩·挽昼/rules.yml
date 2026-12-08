@@ -1,0 +1,32 @@
+- id: auto_林德薇恩·挽昼_01
+  agent: 林德薇恩·挽昼
+  option_priority:
+  - 那我就收下了
+  score: 3.0
+  enabled: true
+- id: auto_林德薇恩·挽昼_02
+  agent: 林德薇恩·挽昼
+  option_priority:
+  - 来两碗爆辣拉面吧
+  score: 3.0
+  enabled: true
+- id: auto_林德薇恩·挽昼_03
+  agent: 林德薇恩·挽昼
+  option_priority:
+  - 是啊，大家都长大了
+  score: 3.0
+  enabled: true
+- id: auto_林德薇恩·挽昼_04
+  agent: 林德薇恩·挽昼
+  option_priority:
+  - 你更向往普通人的生活？
+  score: 3.0
+  enabled: true
+- id: auto_林德薇恩·挽昼_05
+  agent: 林德薇恩·挽昼
+  option_priority:
+  - 书名已经说明了一切
+  score: 3.0
+  enabled: true
+  place: 布亚斯特城区-外务筹策局门口
+  time: 上午、下午、夜晚

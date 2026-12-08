@@ -30,6 +30,7 @@ from .affinity_dialogue import (
     look_black,
     read_options,
 )
+from .companion_end import END_CONFIRM, classify_end_screen
 from .phone_contact import AREA_CONTACTS, PhoneContactMixin
 from .story_mode import StoryModeMixin
 
@@ -66,10 +67,16 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
     TEXT_FULL_VALUE = '信赖已到达当前等阶满值'
     TEXT_USED_UP = '今天邀约次数已用完'
     TEXT_START_COMPANION = '开始邀约'
+    # 「去见面」这条路的入口按钮。注意它包含「开始邀约」四个字，所以找「开始邀约」时必须
+    # 用完全相等来比，否则会把「开始邀约同行」当成「展开时段」的按钮点掉（issue #1 的根因）。
+    TEXT_START_TOGETHER = '开始邀约同行'
     TEXT_JOIN_SCHEDULE = '加入日程'
     TEXT_VIEW_SCHEDULE = '查看日程'
     TEXT_CANCEL = '取消'
     TEXT_CONFIRM = '确认'
+    # 赴约确认框上的字样（手机邀约「是否向…发出邀约同行？」/ 密友「是否与…赴约同行？」）。
+    # 这几个词和 companion_area 里同一份判据保持一致，免得两处各写一套、改了一处漏另一处。
+    TEXT_INVITE_ASK = ('是否向', '是否与', '发出邀约同行', '赴约同行', '邀约同行')
     # 四个时段按这个顺序往后轮；从设置里选的时段开始，约一个往后挪一个。
     SLOT_ORDER = ('上午', '下午', '夜晚', '凌晨')
     # 时段卡和「加入日程」的判据：点完时段后下面的「加入日程」才会从灰变亮。
@@ -91,7 +98,13 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
     # 点完「发起邀约同行」后是黑屏 → 加载地图 → 见面剧情。黑屏只点前几次，
     # 之后只等不点（那种带字的黑屏多半是在加载地图，点它没用）。
     MAX_BLACK_CLICKS_AFTER_INVITE = 4
-    MAX_WORLD_DIALOGUE_ROUNDS = 60  # 见面后的好感度对话最多点多少轮
+    # 见面后的好感度对话不设「总轮数」上限（玩家可能走得慢），只在「点了没变化」时报错：
+    # 同一批选项连着几轮都没消掉，就改点最下方那段字；这样还连着几轮一动不动，才判卡住。
+    MEET_SAME_OPTION_ROUNDS = 3
+    MEET_STUCK_ROUNDS = 3
+    # 连续几轮「没对话、没手机、也没有『邀约同行』那一栏」就当这一位做完了（玩家中途退出、
+    # 见面播完直接收回手机、或者这次邀约没成都长这样）。连认两轮是为了躲开换画面的一帧空档。
+    MEET_NOTHING_ROUNDS = 2
 
     def __init__(
         self,
@@ -140,6 +153,18 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
         self._black_clicks: int = 0  # 这次邀约里黑屏过场点了几次
         self._world_rounds: int = 0  # 见面后大世界好感度对话点了几轮
         self.slot_used: int = 0  # 这一轮已经成功约了几个人（决定下一个用哪个时段）
+        # 用户要求：邀约次数（手机左下角「剩余邀约 x/3」）用完了就收工，
+        # 指定角色名单里还有没做的也不许再约。看到过一次就记住，免得 OCR 有一帧没认出又去约人。
+        self.invite_used_up: bool = False
+        # 「去见面」那条路的状态：点了「开始邀约同行」并确认之后，剩下的都要等玩家自己完成，
+        # 插件只等「是否结束与…的同行」弹窗并点确认（用户口述：不论成功不成功都消耗一次次数，
+        # 等玩家见面不设上限）。
+        self.in_meet_line: bool = False
+        self.meet_wait_rounds: int = 0  # 在「等玩家见面」这一段已经等了多少轮（只用来打日志）
+        self._meet_option_key: tuple[str, ...] | None = None  # 上一轮见面对话的选项文字
+        self._meet_same_rounds: int = 0  # 同一批选项连续几轮没变化
+        self._meet_bottom_rounds: int = 0  # 改点最下方之后连续几轮画面还是那个样
+        self._meet_nothing_rounds: int = 0  # 连续几轮什么都没有（判断这一位是不是已经完了）
         self.end_reason: str = ''
         # 剧情画面的计数（StoryModeMixin 用；手机模式里遇到剧情也要能跳过/自动）
         self._story_rounds: int = 0
@@ -190,6 +215,55 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
                 self.ctx.controller.click(pos)
                 return True
         return False
+
+    def _click_text_exact(self, texts: list[tuple[str, Point]], target: str) -> bool:
+        """只点文字完全等于 target 的那一段。
+
+        必须用完全相等，不能用 `_click_text` 的模糊匹配：手机邀约里「开始邀约同行」包含
+        「开始邀约」四个字，模糊匹配会把「出发去见面」的按钮当成「展开时段」的按钮点掉。
+        OCR 有时会在按钮字后面带逗号句号，所以第二步去掉首尾标点再比一次。
+        """
+        cleaned_target = target.strip()
+        for text, pos in texts:
+            if text.strip() == cleaned_target:
+                self.ctx.controller.click(pos)
+                return True
+        for text, pos in texts:
+            if text.strip().strip('。，、！!？?：:；;') == cleaned_target:
+                self.ctx.controller.click(pos)
+                return True
+        return False
+
+    def _click_text_contains(self, texts: list[tuple[str, Point]], target: str) -> bool:
+        """点文字里包含 target 的那一段（用于「开始邀约同行」这种最长、不会被别人包含的按钮名）。"""
+        for text, pos in texts:
+            if target in text:
+                self.ctx.controller.click(pos)
+                return True
+        return False
+
+    def _click_start_together(self, texts: list[tuple[str, Point]]) -> bool:
+        """点「开始邀约同行」。
+
+        OCR 偶尔会把按钮中间的字认丢，所以放宽成「含『开始邀约』且含『同行』」。
+        不能只认「开始邀约」四个字：手机邀约里展开时段那个按钮就叫「开始邀约」，
+        放宽后仍要求同时出现「同行」，才不会把两个按钮搞混。
+        另外排除同时含「确认/取消/是否」的整行：OCR 可能把标题、按钮粘成一行，
+        那一行的中心点落在弹窗空白处，点下去没有意义。
+        """
+        for text, pos in texts:
+            if self._is_start_together(text):
+                self.ctx.controller.click(pos)
+                return True
+        return False
+
+    @staticmethod
+    def _is_start_together(text: str) -> bool:
+        cleaned = ''.join(text.split())
+        has_name = '开始邀约同行' in cleaned or ('开始邀约' in cleaned and '同行' in cleaned)
+        if not has_name:
+            return False
+        return not any(word in cleaned for word in ('确认', '取消', '是否'))
 
     def _area_center(self, area_name: str) -> Point:
         """取按钮区域中心；区域缺失时返回屏幕中心，避免空指针。"""
@@ -363,11 +437,22 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
     def phone_contacts(self) -> OperationRoundResult:
         """从上到下找下一个还能约的联系人：名字下面写着「联络中」「忙碌」的是今天已经约过的，跳过。"""
         if self._remaining_zero():
+            self.invite_used_up = True
             self.end_reason = '剩余邀约显示 0/3，提前收工'
+            return self.round_success('remaining_zero')
+        if self.invite_used_up:
+            self.end_reason = '这一轮已经看到剩余邀约 0/3 了，收工'
+            log.info('手机邀约：%s', self.end_reason)
             return self.round_success('remaining_zero')
         if self.attempt_count >= self.config.invite_max_attempts:
             self.end_reason = f'已达到尝试次数上限 {self.config.invite_max_attempts} 次'
             return self.round_success('attempt_limit')
+        # 用户要求：选了「指定角色」时，名单里的人都有了交代就收工，
+        # 不能还按「全部联系人」那套一屏一屏往下滑。
+        if self._wanted_done():
+            self.end_reason = '指定角色名单里的人都约过了，收工'
+            log.info('手机邀约：%s', self.end_reason)
+            return self.round_success('no_more')
 
         # 手机可能停在上一次的聊天页（中间那个人头）：先点最左边的「电话簿」页签再读。
         if not self._on_contacts_page() and self._ensure_contacts_tab():
@@ -488,6 +573,7 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
         # （今天三次邀约用完、再去点别人时也会弹这一屏）。
         if self.dismiss_spent_today(detail):
             if self._remaining_zero():
+                self.invite_used_up = True
                 self.end_reason = '今天已经陪过这个代理人，剩余邀约也是 0/3，收工'
                 log.info('手机邀约：剩余邀约 0/3，收工')
                 return self.round_success('used_up')
@@ -495,6 +581,7 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
             return self.round_success('spent_today')
         if self._has_text(detail, self.TEXT_USED_UP):
             self._click_text(detail, self.TEXT_CONFIRM)
+            self.invite_used_up = True
             self.end_reason = '今天邀约次数已用完，收工'
             return self.round_success('used_up')
         if self._has_text(detail, self.TEXT_FULL_RANK):
@@ -655,8 +742,28 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
         options = read_options(self.ctx, image)
         if options:
             self._world_rounds += 1
-            if self._world_rounds > self.MAX_WORLD_DIALOGUE_ROUNDS:
-                return self.round_fail(f'见面后的好感度对话点了 {self._world_rounds} 轮还没结束，可能卡住了')
+            key = tuple(item.text for item in options)
+            if key == self._meet_option_key:
+                self._meet_same_rounds += 1
+            else:
+                self._meet_option_key = key
+                self._meet_same_rounds = 0
+                self._meet_bottom_rounds = 0
+
+            # 同一批选项连着几轮都没消掉：多半点在透明按钮上没生效，改点最下方那段字往前推。
+            if self._meet_same_rounds >= self.MEET_SAME_OPTION_ROUNDS:
+                bottom = self.world_dialogue_bottom()
+                if bottom is not None:
+                    self.click_dialog_point(bottom)
+                    log.info('手机邀约：同一批选项连续 %d 轮没变化，改点最下方那段字（第 %d 轮）',
+                             self._meet_same_rounds, self._world_rounds)
+                    return self.round_wait('改点最下方让它继续', wait=0.6)
+                self._meet_bottom_rounds += 1
+                if self._meet_bottom_rounds >= self.MEET_STUCK_ROUNDS:
+                    return self.round_fail(
+                        f'见面后的好感度对话点了 {self._world_rounds} 轮都没变化，可能卡住了')
+                return self.round_wait('选项没变化，再等一轮', wait=0.6)
+
             index, _matched = self.decision.choose(
                 self.current_contact or '见面',
                 options,
@@ -674,8 +781,9 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
         bottom = self.world_dialogue_bottom()
         if bottom is not None:
             self._world_rounds += 1
-            if self._world_rounds > self.MAX_WORLD_DIALOGUE_ROUNDS:
-                return self.round_fail(f'见面后的好感度对话点了 {self._world_rounds} 轮还没结束，可能卡住了')
+            self._meet_option_key = None
+            self._meet_same_rounds = 0
+            self._meet_bottom_rounds = 0
             self.click_dialog_point(bottom)
             log.info('手机邀约：见面对话点最下方那段字，让对话继续（第 %d 轮）', self._world_rounds)
             return self.round_wait('点对话让它继续', wait=0.6)
@@ -685,23 +793,53 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
     @node_from(from_name='邀约对话', status='end_screen')
     @operation_node(name='结束界面')
     def phone_finish_invite(self) -> OperationRoundResult:
-        """对话结束后的时段选择：点一个时段 → 点「加入日程」→ 回联系人列表。
+        """对话结束后的收尾，按画面分两条路（用户口述，两条路都存在）。
 
-        用户口述：一天能约 3 次，每个时段只用一次；例如第一个人约下午、第二个人约夜晚。
-        所以这里从设置里选的时段开始，每成功约一个人就往后挪一个时段
-        （顺序 上午 → 下午 → 夜晚 → 凌晨）。「开始邀约」只是进入这个时段选择，
-        「同行」是密友同行，另一套流程，这里不碰。
+        路线 A「选时段」：底部出现「上午/下午/夜晚/凌晨 + 加入日程」→ 选时段 → 加入日程。
+        路线 B「去见面」：出现「开始邀约同行」→ 点它 → 弹「是否向…发出邀约同行」→ 确认 →
+        游戏自动送到见面地点 → **玩家自己走过去见面、按 Y、自己点退出** →
+        游戏弹「是否结束与…的同行」→ **插件点「确认」** → 这次结束，回列表接着约。
+
+        两条路不论成不成功都消耗一次邀约次数（尝试次数在点「邀约」时已记）；
+        等玩家见面不设上限。
         """
+        # 路线 B 一旦进入，就只等玩家走完见面；只有「手机又出现了」才交回下面的时段逻辑。
+        if self.in_meet_line:
+            meet_result = self._meet_line_round()
+            if meet_result is not None:
+                return meet_result
+            log.info('手机邀约：见面结束、手机又出现了，接着走时段选择/加入日程')
+            self.in_meet_line = False
+            self.finish_retry = 0
+
         self.finish_retry += 1
         if self.finish_retry > self.MAX_FINISH_RETRY:
             self.end_reason = '时段选择界面等待超时，没找到「加入日程」或四个时段'
             log.error('手机邀约失败：%s', self.end_reason)
             return self.round_fail(self.end_reason)
 
-        # 点完「开始邀约」有时先弹「是否向…发出邀约同行?」，先点确认再看时段。
+        # 路线 B 的入口按钮：「开始邀约同行」。
+        # 这里用「包含」来找是安全的：这个按钮名最长，别的按钮不会包含它；
+        # 反过来绝不能用「开始邀约」去模糊匹配，否则会把这个按钮点掉（issue #1 的根因）。
+        detail_all = self._all_texts()
+        # 兜底：不管走哪条路，只要冒出「是否结束与…的同行」就直接点「确认」结束这一次，
+        # 免得在时段这条路上一路等下去。
+        if classify_end_screen(detail_all) == END_CONFIRM:
+            if self._click_text_exact(detail_all, '确认'):
+                log.info('手机邀约：看到「是否结束与…的同行」，点了「确认」，这次邀约结束')
+                self._after_invite_success()
+                return self.round_success('back_contacts')
+        if self._click_start_together(detail_all):
+            log.info('手机邀约：点了「开始邀约同行」，等确认弹窗/自动传送')
+            return self.round_wait('点了「开始邀约同行」', wait=0.6)
+
+        # 点完「开始邀约同行」会弹「是否向…发出邀约同行?」，确认后进入「去见面」这条路。
         if self.confirm_invite_dialog():
-            log.info('手机邀约：确认了「是否向…发出邀约同行」，等见面过场/时段选择出现')
-            return self.round_wait('等待见面过场或时段选择出现', wait=0.5)
+            self.in_meet_line = True
+            self.meet_wait_rounds = 0
+            self.finish_retry = 0
+            log.info('手机邀约：确认了「是否向…发出邀约同行」，这次走「去见面」这条路，等你走过去见面')
+            return self.round_wait('等待见面过场/自动传送', wait=0.5)
 
         # 确认之后人会离开手机：黑屏过场 → 加载地图 → 见面剧情/好感度对话，
         # 聊完游戏才会把手机重新打开（那时候才有时段可以选）。
@@ -724,8 +862,9 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
         if not has_slots:
             has_slots = any(text.strip() in self.SLOT_ORDER for text, _ in detail)
         if not has_slots and not self._has_text(detail, self.TEXT_JOIN_SCHEDULE):
-            # 有的角色先出现「开始邀约」按钮，点一下才展开时段选择。
-            if self._click_text(detail, self.TEXT_START_COMPANION):
+            # 少数角色还有第三种「先点一下「开始邀约」才展开时段」，这条仍用完全相等匹配，
+            # 免得把上面已经处理掉的「开始邀约同行」再点一次。
+            if self._click_text_exact(detail, self.TEXT_START_COMPANION):
                 log.info('手机邀约：点了「开始邀约」，等待时段选择出现')
                 return self.round_wait('等待时段选择出现', wait=0.5)
             return self.round_wait('等待时段选择界面', wait=0.5)
@@ -760,6 +899,9 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
         if not self._click_area(AREA_JOIN_SCHEDULE):
             self._click_text(self._all_texts(), self.TEXT_JOIN_SCHEDULE)
         self.success_count += 1
+        if self.current_contact:
+            # 这个人已经约上了，记下来——「指定角色」名单判「都约过了」时不会因为他没在列表里而漏掉。
+            self.processed_contacts.add(self._norm_name(self.current_contact))
         self.slot_used += 1
         self.finish_retry = 0
         self.dialogue_rounds = 0
@@ -788,12 +930,140 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
             return self.round_success('remaining_zero')
         return self.round_success('back_contacts')
 
+    def _meet_line_round(self) -> OperationRoundResult | None:
+        """「去见面」这条路上的一轮。
+
+        这一段的实际操作由玩家完成（走过去、见面、按 Y、点退出），插件插不上手，
+        硬点反而会误点。插件只做三件事：
+        1) 看到「是否结束与…的同行」就点「确认」，这次邀约结束；
+        2) 见面结束、游戏把手机重新打开时返回 None，把控制权交回给时段选择逻辑
+           （有的情况见完面手机上还会出现四个时段/加入日程，不能在这里干等）；
+        3) 剩下的时间只等，等多久都不设上限（用户要求），只每 20 轮打一条进度日志。
+        """
+        detail = self._all_texts()
+
+        # ① 「是否结束与…的邀约同行？」→ 点「确认」，这次邀约结束，回联系人列表接着约。
+        if classify_end_screen(detail) == END_CONFIRM:
+            if self._click_text_exact(detail, '确认'):
+                log.info('手机邀约：看到「是否结束与…的邀约同行」，点了「确认」，这次邀约结束')
+                self._after_invite_success()
+                return self.round_success('back_contacts')
+            log.warning('手机邀约：看到了结束确认框，但没认出「确认」按钮，再等一轮')
+
+        # ② 已经记上了：看到「查看日程」就算这一次完成（见面回来自动记上的情况）。
+        if self._phone_open_now(detail) and self._has_text(detail, self.TEXT_VIEW_SCHEDULE):
+            log.info('手机邀约：看到「查看日程」，这次已经记上了，接着约下一个')
+            self._after_invite_success()
+            return self.round_success('back_contacts')
+
+        # ③ 手机又打开了：出现四个时段或「加入日程」就交回给时段那段逻辑去选；
+        #    出现「全部联系人」说明已经回到列表、这次邀约算完了，接着约下一个。
+        if self._phone_open_now(detail):
+            has_slot = any(self._has_text(detail, slot) for slot in self.SLOT_ORDER)
+            if has_slot or self._has_text(detail, '加入日程'):
+                self._meet_nothing_rounds = 0
+                return None
+            if self._has_text(detail, '全部联系人'):
+                self._meet_nothing_rounds += 1  # 连认两轮才算，躲开换页的一帧空档
+                if self._meet_nothing_rounds >= self.MEET_NOTHING_ROUNDS:
+                    log.info('手机邀约：手机回来以后没有时段也没有「查看日程」，这一位按做完处理')
+                    self._mark_contact_done()
+                    return self.round_success('back_contacts')
+                return self.round_wait('手机刚回来，确认一下还有没有时段', wait=0.6)
+            self._meet_nothing_rounds = 0
+
+        # ④ 还没出发（还停在赴约对象页）：看到「开始邀约同行」就点它。
+        if self._click_start_together(detail):
+            self._meet_nothing_rounds = 0
+            log.info('手机邀约：点了「开始邀约同行」，等确认弹窗')
+            return self.round_wait('点了「开始邀约同行」', wait=0.6)
+
+        # ⑤ 赴约确认框（「是否向…发出邀约同行？」/「是否与…赴约同行？」）→ 点「确认」。
+        if any(self._has_text(detail, word) for word in TEXT_INVITE_ASK):
+            if self.confirm_invite_dialog(detail):
+                return self.round_wait('点了「确认」，等游戏送到见面地点', wait=0.8)
+
+        # ⑥ 见面对话：和密友同行一样，按好感度规则表自动选白色选项、没有选项就点最下方那段字
+        # 让对话往前走（用户要求：见面期间选项要由程序按规则选，不能让玩家自己点）。
+        # 走路、开始对话、最后的「退出」仍然由玩家操作。
+        meet_dialog = self._world_after_invite_round()
+        if meet_dialog is not None:
+            self._meet_nothing_rounds = 0
+            return meet_dialog
+
+        # ⑦ 连两轮什么都没有（没对话、没手机、也没有「邀约同行」那一栏）：玩家中途退出、
+        #    见面播完直接收回手机、或者这次邀约没成 —— 都按这一位做完了处理，回列表约下一个。
+        if self._has_text(detail, '邀约同行') or self._has_text(detail, 'ACCOMPANY'):
+            self._meet_nothing_rounds = 0
+        else:
+            self._meet_nothing_rounds += 1
+        if self._meet_nothing_rounds >= self.MEET_NOTHING_ROUNDS:
+            log.info('手机邀约：连续 %d 轮既没对话也没见面提示，这一位按做完处理',
+                     self._meet_nothing_rounds)
+            self._mark_contact_done()
+            return self.round_success('back_contacts')
+
+        self.meet_wait_rounds += 1
+        if self.meet_wait_rounds % 20 == 1:
+            log.info('手机邀约：在等你去见面（已等 %d 轮），你走过去、按 Y 点「退出同行」，我来点「确认」',
+                     self.meet_wait_rounds)
+        return self.round_wait('等玩家走过去见面', wait=1.0)
+
+    def _after_invite_success(self) -> None:
+        """一次邀约收尾后把跟这一次有关的计数清干净，免得带到下一个人身上。"""
+        self.success_count += 1
+        # 这个人已经约上了，记下来，免得「指定角色」名单里只剩他时又去列表里找他。
+        if self.current_contact:
+            self.processed_contacts.add(self._norm_name(self.current_contact))
+        self._reset_one_invite()
+
+    def _mark_contact_done(self) -> None:
+        """这一位这一轮做完（但没见过「是否结束与…」的确认框）：记下名字，回列表接着约下一个。"""
+        if self.current_contact:
+            self.processed_contacts.add(self._norm_name(self.current_contact))
+        self._reset_one_invite()
+
+    def _reset_one_invite(self) -> None:
+        """把「这一次邀约」相关的状态全部清零，换下一个联系人时不会带着上一个人的痕迹。"""
+        self.in_meet_line = False
+        self.meet_wait_rounds = 0
+        self.finish_retry = 0
+        self.dialogue_rounds = 0
+        self._world_rounds = 0
+        self._black_clicks = 0
+        self._meet_option_key = None
+        self._meet_same_rounds = 0
+        self._meet_bottom_rounds = 0
+        self._meet_nothing_rounds = 0
+
     def _next_slot(self) -> str:
         """这一轮该用哪个时段：按设置页勾选的时段顺序轮（勾了几个就轮几个）。"""
         order = [item for item in self.config.invite_slots_list if item in self.SLOT_ORDER]
         if not order:
             order = list(self.SLOT_ORDER)
         return order[self.slot_used % len(order)]
+
+    def _wanted_done(self) -> bool:
+        """「指定角色」名单里的人都处理过了吗。
+
+        处理过 = 这一轮点开过这个人（记在 processed_contacts 里），或者看名字就知道
+        今天已经约过、当场跳过。名单里的人都全有了交代就该停，不必再去列表里滑着找。
+        名单写的是能认出的角色名时只认完全对上（和 _name_allowed 同一套规则，
+        免得「安比」把「安东」也算进来）。
+        """
+        wanted = self._wanted_names()
+        if not wanted:
+            return False
+        seen = set(self.processed_contacts)
+        for item in wanted:
+            mapped = self._known_agent_name(item)
+            if mapped is not None:
+                if self._norm_name(mapped) not in seen:
+                    return False
+                continue
+            if not any(item in key or str_utils.find_by_lcs(item, key, 0.8) for key in seen):
+                return False
+        return True
 
     def _patch_mean_v(self, screen: MatLike, center: Point,
                       half_w: int = 45, half_h: int = 18) -> float:

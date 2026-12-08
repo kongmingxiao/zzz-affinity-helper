@@ -36,7 +36,9 @@ from zzz_od.game_data.agent import AgentEnum
 from ..operation.meet_place import (
     collect_meet_places,
     collect_meet_spots,
+    drop_generic_form_names,
     read_meet_places,
+    resolve_character_name,
     write_meet_places,
 )
 SCORE_MIN = -3.0
@@ -117,8 +119,12 @@ TABLE_HEIGHT = 340
 
 
 def rule_file_path(characters_dir: Path, agent: str) -> Path:
-    """角色规则文件路径：data/characters/<角色>/rules.yml。"""
-    return characters_dir / agent / 'rules.yml'
+    """角色规则文件路径：data/characters/<角色>/rules.yml。
+
+    角色名先对到已有的文件夹名：文件夹可能带间隔号（「德蕾琪娜·挽昼」），
+    用户手打时常常不打那个点，直接按名字拼路径会另建一个空文件夹。
+    """
+    return characters_dir / resolve_character_name(characters_dir, agent) / 'rules.yml'
 
 
 def read_rule_file(path: Path) -> list[dict[str, Any]]:
@@ -364,10 +370,12 @@ class RuleTableDialog(MessageBoxBase):
     def _load_agents(self) -> None:
         """列出所有可编辑的角色：先列 characters 文件夹（含还没写规则的新角色），再补上 AgentEnum 角色。"""
         agents: list[str] = []
+        extras: list[str] = []
         if self.characters_dir.is_dir():
             for child in sorted(self.characters_dir.iterdir()):
                 if child.is_dir():
                     agents.append(child.name)
+                    extras.append(child.name)
         existing = set(agents)
         # 攻略表只整理了一部分角色；剩下的也从 AgentEnum 列出来，
         # 选中后加一条规则再保存，就会在这个角色名下新建 rules.yml。
@@ -375,6 +383,8 @@ class RuleTableDialog(MessageBoxBase):
             name = agent_enum.value.agent_name
             if name and name not in existing:
                 agents.append(name)
+        # 多形态角色（挽昼 → 德蕾琪娜·挽昼 / 林德薇恩·挽昼 / 艾尔妲·挽昼）不再单列光杆名字。
+        agents = drop_generic_form_names(agents, extras)
         self.agent_combo.blockSignals(True)
         self.agent_combo.clear()
         if agents:

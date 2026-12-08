@@ -1,0 +1,22 @@
+- id: auto_德蕾琪娜·挽昼_01
+  agent: 德蕾琪娜·挽昼
+  option_priority:
+  - 确实，艾尔妲也该更坦然一些
+  score: 3.0
+  enabled: true
+- id: auto_德蕾琪娜·挽昼_02
+  agent: 德蕾琪娜·挽昼
+  option_priority:
+  - 老师，这门课程还能报名吗！
+  score: 3.0
+  enabled: true
+  place: 布亚斯特城区-奥蕾莉亚学院内
+  time: 上午、下午
+- id: auto_德蕾琪娜·挽昼_03
+  agent: 德蕾琪娜·挽昼
+  option_priority:
+  - 对不起，原来你早就知道是我了！
+  score: 3.0
+  enabled: true
+  place: 布亚斯特城区-齿轮街（摩天轮南侧配电箱旁）
+  time: 下午

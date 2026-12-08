@@ -35,7 +35,7 @@ AREA_CONTACTS = '联系人列表'
 AREA_CLOSE_PHONE = '按钮-关闭手机'  # 手机界面右上角的关闭按钮（不是所有画面都配了）
 
 TEXT_CONFIRM = '确认'
-TEXT_INVITE_CONFIRM = '是否向'  # 「是否向波可娜·费雷尼发出邀约同行？」确认弹窗
+TEXT_INVITE_CONFIRM = ('是否向', '是否与')  # 手机邀约「是否向…发出邀约同行？」/ 密友「是否与…一同前往…赴约同行？」
 TEXT_SPENT_TODAY = '共度美好时光'  # 「今天已与代理人共度美好时光」：这个角色今天已经陪过了
 TEXT_NEED_INVITE_FIRST = '请先完成该代理人的邀约任务'  # 「请先完成该代理人的邀约任务后再进行密友同行」：这个角色今天的邀约还没做完
 
@@ -193,15 +193,26 @@ class PhoneContactMixin:
         return None
 
     AREA_TAB_CONTACTS = '按钮-页签联系人'
+    # 「赴约对象 / 开始同行」整页左上角的「退出同行」按钮（这页没有手机顶部页签）。
+    AREA_EXIT_COMPANION = '按钮-退出同行'
     # 手机左上角有三个页签：最左是「电话簿」（联系人卡片）、中间是人头（聊天）、最右是群聊。
     # 只有「电话簿」页读得到真正的人名；停在聊天页时读到的是一堆会话标题（「[待办]约会，事故？」这种）。
     TEXT_CONTACTS_PAGE = '全部联系人'
     TEXT_CHAT_PAGE = '日常信息'
 
     def _on_contacts_page(self, texts: list[tuple[str, Point]] | None = None) -> bool:
-        """当前这一帧是不是停在「电话簿」（最左边那个页签）上。"""
+        """当前这一帧是不是停在「电话簿」（最左边那个页签）上。
+
+        「全部联系人」这几个字在「赴约对象」「聊天」页也会残留（那一行是列表标题，一直画着），
+        所以光有它不算回列表：还看到「赴约对象」「开始同行」「日常信息」就说明仍在别的页里。
+        """
         detail = texts if texts is not None else self._all_texts()
-        return self._has_text(detail, self.TEXT_CONTACTS_PAGE)
+        if not self._has_text(detail, self.TEXT_CONTACTS_PAGE):
+            return False
+        for word in ('赴约对象', '开始同行', self.TEXT_CHAT_PAGE):
+            if self._has_text(detail, word):
+                return False
+        return True
 
     def _phone_open_now(self, texts: list[tuple[str, Point]] | None = None) -> bool:
         """手机界面是不是还开着。
@@ -269,15 +280,15 @@ class PhoneContactMixin:
         return False
 
     def confirm_invite_dialog(self, detail: list[tuple[str, Point]] | None = None) -> bool:
-        """看到「是否向…发出邀约同行？」确认弹窗就点「确认」；没有弹窗返回 False。"""
+        """看到邀约确认弹窗（是否向…发出邀约同行 / 是否与…一同前往…赴约同行）就点「确认」；没有弹窗返回 False。"""
         texts = detail if detail is not None else self._all_texts()
-        if not self._has_text(texts, TEXT_INVITE_CONFIRM):
+        if not any(self._has_text(texts, word) for word in TEXT_INVITE_CONFIRM):
             return False
         if self._click_text(texts, TEXT_CONFIRM):
-            log.info('%s：看到「是否向…发出邀约同行」弹窗，点了「确认」', self.SCREEN_NAME)
+            log.info('%s：看到邀约确认弹窗，点了「确认」', self.SCREEN_NAME)
             time.sleep(0.4)
             return True
-        log.warning('%s：有「是否向…发出邀约同行」弹窗，但没点到「确认」', self.SCREEN_NAME)
+        log.warning('%s：有邀约确认弹窗，但没点到「确认」', self.SCREEN_NAME)
         return False
 
     def dismiss_spent_today(self, detail: list[tuple[str, Point]] | None = None) -> bool:
@@ -341,12 +352,40 @@ class PhoneContactMixin:
         return Point(x1 + bx + bw // 2, y1 + by + bh // 2)
 
     def _leave_contact_detail(self) -> bool:
-        """从联系人详情页/聊天页退回「电话簿」列表；返回 True 表示已经回到电话簿。
+        """从联系人详情页/聊天页/赴约对象页退回「电话簿」列表；返回 True 表示已经回到电话簿。
 
-        顺序：① 先点最左边的「电话簿」页签（用户要求：聊天结束后也点它）；
-        ② 还不行再点左上角的红色返回箭头；③ 都不行返回 False 交给下一轮再试。
-        绝不再连点同一个坐标——以前连点两次 (110,50) 把手机整个点没了。
+        顺序：① 停在「赴约对象 / 开始同行」整页时，点左上角那颗「退出同行」按钮（只点一次），
+            等它弹出「是否结束与…的同行？」就点右边「确认」，然后回电话簿列表；
+            **绝不连点、也绝不按 Esc** —— 连点或按 Esc 会把界面一路退到游戏主页（用户实测过）；
+        ② 其余情况先点最左边的「电话簿」页签（用户要求：聊天结束后也点它）；
+        ③ 还不行再点左上角的返回箭头；④ 都不行返回 False 交给下一轮再试。
+        这一页右上角的小图标是游戏自己的按钮（说明/退出同行），**绝不点它**，
+        一点就把整个同行界面关掉了。也绝不再连点同一个坐标——以前连点两次 (110,50) 把手机整个点没了。
         """
+        texts = self._all_texts()
+        if any(self._has_text(texts, word) for word in ('开始同行', '赴约对象')):
+            area = self.ctx.screen_loader.get_area(self.SCREEN_NAME, self.AREA_EXIT_COMPANION)
+            if area is None:
+                log.warning('%s：缺少画面区域「%s」，这一页没法自己退，交给下一轮', self.SCREEN_NAME, self.AREA_EXIT_COMPANION)
+                return False
+            log.info('%s：点一次左上角「退出同行」，结束这一段同行（只点一次）', self.SCREEN_NAME)
+            self.ctx.controller.click(area.center)
+            time.sleep(1.0)
+            texts = self._all_texts()
+            if self._has_text(texts, '结束') and self._has_text(texts, '同行') or self._has_text(texts, '确认'):
+                confirm = self._find_text_pos(texts, '确认')
+                if confirm is not None:
+                    log.info('%s：弹出「是否结束与…的同行？」确认框，点右边的「确认」', self.SCREEN_NAME)
+                    self.ctx.controller.click(confirm)
+                    time.sleep(1.2)
+                    texts = self._all_texts()
+            if any(self._has_text(texts, word) for word in ('开始同行', '赴约对象')):
+                log.warning('%s：点了一次「退出同行」还没离开这一页，交给下一轮再试（不连点）', self.SCREEN_NAME)
+                return False
+            if self._ensure_contacts_tab():
+                return True
+            log.warning('%s：已经离开这一页，但还没回到「电话簿」列表，交给下一轮', self.SCREEN_NAME)
+            return False
         if self._ensure_contacts_tab():
             return True
         point = self._find_phone_back_button(self.screenshot())
@@ -416,10 +455,15 @@ class PhoneContactMixin:
         但用户可能就是想在指定角色里约他，所以这里一并算作「认得出的名字」。
         """
         names: list[str] = [agent.value.agent_name for agent in AgentEnum]
-        for extra in cls._extra_character_names():
+        extras = cls._extra_character_names()
+        for extra in extras:
             if extra not in names:
                 names.append(extra)
-        return tuple(names)
+        # 同一个角色有多个形态时（挽昼 → 三个带「挽昼」的完整名字），角色表里的光杆名字
+        # 「挽昼」分不清是哪个形态，不再算「认得出的名字」，只留文件夹里的完整名字。
+        from .meet_place import drop_generic_form_names
+
+        return tuple(drop_generic_form_names(names, extras))
 
     @classmethod
     def _extra_character_names(cls) -> list[str]:
@@ -447,13 +491,20 @@ class PhoneContactMixin:
            「零号安比」里同时含「零号安比」和「安比」，取最长就认成它自己，不会抢成「安比」。
            只算两个字以上的短名：「机」会命中「扳机」，正是之前误判的坑。
         ④ 相似度 ≥0.6 **且首字相同**（救 OCR 把名字读差一两个字的情况）。
+
+        比较时两边都要过 `_norm_name`：角色表里有的名字自带间隔号（「德蕾琪娜·挽昼」），
+        而画面上读到的名字、`_norm_name` 处理后的 key 都不带「·」，直接比会全部落空，
+        最后只剩角色表里的短名「挽昼」被 ③ 命中，规则就永远用不上。
         """
         key = self._norm_name(name)
         agents = self._agent_names()
-        # ① 完全相同（单字角色名 本/柳/雅/简 也走这里）
+        # 归一化后的名字 -> 角色表里的原名（返回原名，规则文件里的 agent 字段就是原名）
+        norm: dict[str, str] = {}
         for agent in agents:
-            if key == agent:
-                return agent
+            norm.setdefault(self._norm_name(agent), agent)
+        # ① 完全相同（单字角色名 本/柳/雅/简 也走这里）
+        if key in norm:
+            return norm[key]
         if not key:
             return None
         # ② 别名（全名换了说法、开头对不上的几个）
@@ -461,24 +512,24 @@ class PhoneContactMixin:
         if alias is not None:
             return alias
         # ③ 短名出现在名字里，取最长的那个
-        inside = [agent for agent in agents if len(agent) >= 2 and agent in key]
+        inside = [plain for plain in norm if len(plain) >= 2 and plain in key]
         if inside:
-            return max(inside, key=len)
+            return norm[max(inside, key=len)]
         # ③b 单字短名（本、柳、雅、简…）是名字的开头就认：「本·比格」→本。
         # 前提是名字比短名长（key 至少 2 个字），否则「机」这种残字会被硬认成「扳机」。
         single = [
-            agent for agent in agents
-            if len(agent) == 1 and len(key) >= 2 and key.startswith(agent)
+            plain for plain in norm
+            if len(plain) == 1 and len(key) >= 2 and key.startswith(plain)
         ]
         if single:
-            return single[0]
+            return norm[single[0]]
         # ④ 相似度 ≥0.6 且首字相同（救 OCR 读错字的情况）
         best_agent: str | None = None
         best_ratio = 0.0
-        for agent in agents:
-            if len(agent) < 2 or not key.startswith(agent[0]):
+        for plain, agent in norm.items():
+            if len(plain) < 2 or not key.startswith(plain[0]):
                 continue
-            ratio = SequenceMatcher(None, key, agent).ratio()
+            ratio = SequenceMatcher(None, key, plain).ratio()
             if ratio > best_ratio:
                 best_agent, best_ratio = agent, ratio
         if best_agent is not None and best_ratio >= 0.6:
@@ -512,7 +563,9 @@ class PhoneContactMixin:
             # 公共子序列长度已经够阈值），用户明明只指定了安比，插件却去点安东。
             mapped = self._known_agent_name(item)
             if mapped is not None:
-                if mapped == key:
+                # 角色原名带「·」（德蕾琪娜·挽昼），key 已经去掉「·」；两边都归一化再比，
+                # 否则带「·」的名字永远对不上，指定角色里写了也会被当成「不在名单」跳过。
+                if self._norm_name(mapped) == key:
                     return True
                 continue
             # 名单里写的是自由文字（比如只写了「波可」）时才做包含/相似度匹配。
@@ -525,7 +578,7 @@ class PhoneContactMixin:
     # 真选项是白色圆角条：行背景白底占比实测 0.93；聊天标题/REPLY 在深色或蓝色底上，只有 0.02~0.04。
     OPTION_WHITE_V_MIN = 200  # 白底：亮度下限
     OPTION_WHITE_S_MAX = 40  # 白底：饱和度上限（把蓝色 REPLY 框排除掉）
-    OPTION_WHITE_RATIO = 0.5  # 文字这一行的白底占比达到多少才算「选项条」
+    OPTION_WHITE_RATIO = 0.85  # 文字这一行的白底占比达到多少才算「选项条」
     OPTION_BAND_HALF_HEIGHT = 8  # 取文字中心上下各多少像素当「这一行」
     DIALOG_OPTION_WAIT = 0.25  # 点完选项后等多久进下一轮（比原来 0.5 快一倍）
     DIALOG_ADVANCE_WAIT = 0.30  # 没有选项、点最下方文字推进时的间隔（照委托助手 0.3 秒）
@@ -652,12 +705,13 @@ class PhoneContactMixin:
     def _is_dialog_ui_text(text: str) -> bool:
         """这段字是不是界面按钮/标题，而不是对话字幕。
 
-        2026-12-04 21:05 的教训：点完「出发」弹出的「是否向…发出邀约同行」确认框，
+        2026-12-04 21:05 的教训：点完「出发」弹出的「是否与…一同前往…赴约同行」确认框，
         最下面那行是「取消」，被当成对话字幕点了，直接把这次邀约取消掉。
         """
         cleaned = text.strip()
         upper = cleaned.upper()
-        for word in ('取消', '确认', '出发', '返回', '关闭', '跳过', '自动', '选择同行区域'):
+        for word in ('取消', '确认', '出发', '返回', '关闭', '跳过', '自动', '选择同行区域',
+                     '退出同行', '说明'):
             if word in cleaned:
                 return True
         for word in ('MAPS LIST', 'TRAVEL LOG', 'ACCOMPANY'):

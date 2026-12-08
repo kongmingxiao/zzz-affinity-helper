@@ -54,13 +54,14 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
     TEXT_APPOINTEE = '赴约对象'
     TEXT_CONTACT_DETAIL = '的印象'  # 联系人详情页上的「对××的印象：」，用来判断点「密友同行」后有没有进去
     TEXT_START_COMPANION = '开始同行'  # 赴约对象卡片上的按钮文字（实测就是「开始同行」）
-    # 老版界面的按钮叫「开始同行」，新版叫「开始邀约同行」；两个名字都试，从前往后第一个点到的算数。
-    START_COMPANION_WORDS = ('开始同行', '开始邀约同行', '开始邀约')
+    # 密友同行的按钮就叫「开始同行」；「开始邀约同行」是手机邀约那条路的按钮，
+    # 两条路是两个不同选项（用户确认），这里绝不能把「开始邀约同行」也点掉。
+    START_COMPANION_WORDS = ('开始同行',)
     TEXT_CLOSE = '全部联系人'
 
     MAX_OPEN_RETRY = 20  # 按 Q 后最多等多少轮手机界面
     MAX_STEP_RETRY = 20  # 单个步骤找不到目标时最多等多少轮
-    START_BUTTON_WAIT_ROUNDS = 12  # 「赴约对象」页等「开始邀约同行」按钮画出来，最多等这么多轮（约 7 秒）
+    START_BUTTON_WAIT_ROUNDS = 12  # 「赴约对象」页等「开始同行」按钮画出来，最多等这么多轮（约 7 秒）
     MAX_AREA_TRIES = 10  # 「选择同行区域」页最多试几次出发（点卡+点出发算一次）
     NO_COMPANION_ROUNDS = 6  # 等「赴约对象」时连续这么多轮还停在详情页（约 3 秒），才算这个人没有同行按钮
     MAX_DIALOGUE_ROUNDS = 40  # 单次同行对话最多点多少轮
@@ -86,8 +87,12 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
         self.skip_first_transport = skip_first_transport
         self._transported = False
         self._after_finish: bool = False  # 刚做完一个人的同行：下一轮不用再传送，直接按 Q 开手机
+        self.leave_retry: int = 0  # 「做完一个人的同行后点电话簿页签回列表」试了几次
         self.success_count: int = 0  # 本轮完成同行的人数
         self.processed_contacts: set[str] = set()
+        # 本轮真正做完同行的角色名：「指定角色」模式下用它判断名单是不是都做完了，
+        # 都做完了就该收工，不再去联系人列表里滑着找别人（用户反馈过两个人都做完了还在继续点）。
+        self.completed_agents: set[str] = set()
         self.contact_scroll_count: int = 0
         self.contact_no_new: int = 0
         self.empty_contact_rounds: int = 0
@@ -96,7 +101,7 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
         self.open_retry: int = 0
         self.phone_gone_rounds: int = 0  # 连续几轮看不到手机界面（要连续两轮才重开手机）
         self.step_retry: int = 0
-        self.start_retry: int = 0  # 「赴约对象」页等「开始邀约同行」按钮画出来的轮数
+        self.start_retry: int = 0  # 「赴约对象」页等「开始同行」按钮画出来的轮数
         self.dialogue_rounds: int = 0
         self._black_clicks: int = 0  # 黑屏过场点了几次（只用于日志）
         self.walk_wait_rounds: int = 0  # 已经在同行里、等你走过去的等待轮数（超过上限就报错，别无限等）
@@ -116,7 +121,7 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
         self.meet_agent: str | None = None  # 这次同行的联系人名字，提示里用
         # 设置页勾了多个地区时：dest_queue=这次还要去的地区，dest_done=已经做完的，dest_current=正在做
         self.dest_queue: list[str] = []
-        self.dest_done: list[str] = []
+        self.dest_done: list[str] = []  # 形如「角色|地区」，见 _dest_done_key
         self.dest_current: str = ''
         self.hint_text: str = ''
         self.hint_shown_at: float = 0.0
@@ -128,6 +133,27 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
     def _summary(self, reason: str) -> str:
         """生成一句结果摘要，作为通知里的状态显示。"""
         return f'完成同行 {self.success_count} 人（{reason}）'
+
+    def _wanted_done(self) -> bool:
+        """「指定角色」名单里的人都同行过了吗。
+
+        只看真正做完同行的人（completed_agents）：点开过但没做成的、名字没认出来的，
+        都还会留在列表里继续试，不算「做完」。名单写的是能认出的角色名时只认完全对上，
+        和 _name_allowed 同一套规则，免得「安比」把「安东」也算进来。
+        """
+        wanted = self._wanted_names()
+        if not wanted:
+            return False
+        for item in wanted:
+            mapped = self._known_agent_name(item)
+            if mapped is not None:
+                if self._norm_name(mapped) not in self.completed_agents:
+                    return False
+                continue
+            if not any(item in name or str_utils.find_by_lcs(item, name, 0.8)
+                       for name in self.completed_agents):
+                return False
+        return True
 
     # ---------- OCR 辅助 ----------
 
@@ -184,23 +210,24 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
             for item in (self.ctx.ocr_service.get_ocr_result_list(image=screen) or [])
         ]
         # 只有「刚做完一个人的同行」才会走到下面这段：这时候画面可能还停在手机里的
-        # 「赴约对象 / 开始同行」页。用户 m21061：这里应该先按 Esc 退出、回到大世界，
-        # 然后照正常流程往下走（下一步会自动按 Q 开手机），不要在这一步直接按 Q。
+        # 「赴约对象 / 开始同行」页。用户要求：**不退出手机**，点「电话簿」页签回列表、接着点下一个人；
+        # 翻不回去也只是这一轮等一下、下一轮再点，不按 Esc（按了就是把整台手机收起来，还得重开）。
         # 本轮刚开始（不是换人）时绝不走这段：那种情况应该先正常传送。
         if self._after_finish and any(
             ('赴约对象' in str(text)) or ('开始同行' in str(text)) for text, _pos in texts
         ):
-            log.info('密友同行：停在「赴约对象」页，先按 Esc 退出这个界面（退出后会回到大世界）')
-            self.ctx.controller.btn_controller.press('esc', press_time=0.05)
-            time.sleep(0.9)
-            after = [
-                (str(item.data), item.center)
-                for item in (self.ctx.ocr_service.get_ocr_result_list(image=self.screenshot()) or [])
-            ]
-            if any(('赴约对象' in str(text)) or ('开始同行' in str(text)) for text, _pos in after):
-                return self.round_wait('按了 Esc 还停在「赴约对象」页，再等一等', wait=0.6)
-            log.info('密友同行：已经退回大世界，接下来按正常流程开手机')
-            return self.round_wait('已按 Esc 退回大世界，接着开手机', wait=0.6)
+            # 这一页的出口是左上角那颗「退出同行」。程序替玩家点一次、再点一下确认框的「确认」，
+            # 然后回电话簿接着找下一个人；**绝不连点、绝不按 Esc** —— 连点或反复 Esc 会一路退到游戏主页。
+            if self._leave_contact_detail():
+                self.leave_retry = 0
+                time.sleep(0.6)
+                return self.round_wait('已回到联系人列表，接着找下一个人', wait=0.6)
+            self.leave_retry += 1
+            if self.leave_retry > 3:
+                self.leave_retry = 0
+                return self.round_fail('点了 3 次「退出同行」都没离开这一页，先停下')
+            log.warning('密友同行：这一页还没退出去（第 %d 次），下一轮再点一次「退出同行」', self.leave_retry)
+            return self.round_wait('等画面稳定后再点一次「退出同行」', wait=1.2)
 
         if self._phone_open_now(texts):
             log.info('密友同行：手机界面还开着（刚做完上一个人），不用再传送、也不用再按 Q')
@@ -296,6 +323,13 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
             return self.round_wait('联系人列表还没读出来，再等一轮', wait=0.6)
         self.empty_contact_rounds = 0
 
+        # 「指定角色」名单里的人都同行过了就收工：名单是用户这一轮的全部任务，
+        # 都做完了还继续在联系人列表里滑着找别人，只会多跑腿、还可能动到没指定的角色。
+        if self._wanted_done():
+            final = self._summary('指定角色名单里的人都同行过了，收工')
+            log.info('密友同行完成：%s', final)
+            return self.round_success(final)
+
         # 设置页「选择目的地」勾过地区的角色排在前面先做，免得先跑去做了没设置的人（用户 m19971 反馈）。
         def _dest_rank(item: tuple[str, object]) -> int:
             try:
@@ -359,7 +393,7 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
             self.dest_queue = [
                 item
                 for item in self._read_user_dest(name)
-                if item not in self.dest_done
+                if self._dest_done_key(name, item) not in self.dest_done
             ]
             if self.dest_queue:
                 log.info(
@@ -414,16 +448,16 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
             log.info('密友同行：%s 今天已经陪过了，退回列表换下一个', self.meet_agent)
             return self.round_success('spent_today')
         if self.dismiss_need_invite_first(detail):
+            # 用户要求：这里只换下一个人，绝不退出手机（以前退不回列表就按 ESC，等于整台手机收起来）。
+            # 手机留在前台，退回电话簿继续点下一个人；退不回也交给下一轮「联系列列表」自己切页签。
             log.warning(
-                '密友同行：%s 今天的邀约任务还没做完，游戏不让同行（点了「确认」），跳过这个人换下一个',
+                '密友同行：%s 今天的邀约任务还没做完，游戏不让同行（点了「确认」），退回电话簿换下一个人',
                 self.meet_agent,
             )
-            if not self._leave_contact_detail():
-                log.warning('密友同行：点「确认」后没退回联系人列表，按 ESC 收起手机后重新打开')
-                self.ctx.controller.btn_controller.press('esc', press_time=0.05)
-                time.sleep(0.8)
-                return self.round_success('phone_closed')
-            time.sleep(0.6)
+            if self._leave_contact_detail():
+                time.sleep(0.6)
+            else:
+                log.warning('密友同行：还没回到电话簿，下一轮再切一次页签（不退出手机）')
             return self.round_success('no_companion')
         if not self._has_text(detail, self.TEXT_APPOINTEE):
             # 页面切换有 1~2 秒的过场，头一两轮还可能是详情页，不能一看到「的印象」就判死；
@@ -444,19 +478,17 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
                     '密友同行：点了「密友同行」但还是停在联系人详情页（%s 大概没有同行按钮），退回列表换下一个',
                     self.meet_agent,
                 )
-                if not self._leave_contact_detail():
-                    # 退不回列表也别整场停：按 ESC 把手机收起来，交给「打开手机」重新来。
-                    log.warning('密友同行：退不回联系人列表，按 ESC 收起手机后重新打开')
-                    self.ctx.controller.btn_controller.press('esc', press_time=0.05)
-                    time.sleep(0.8)
-                    return self.round_success('phone_closed')
-                time.sleep(0.6)
+                if self._leave_contact_detail():
+                    time.sleep(0.6)
+                else:
+                    # 退不回列表也不收手机：下一轮「联系人列表」自己再切页签/点箭头。
+                    log.warning('密友同行：退不回联系人列表，下一轮再试（不退出手机）')
                 return self.round_success('no_companion')
             if self.step_retry >= self.MAX_STEP_RETRY:
                 return self._fail(f'等待「赴约对象」页超时，当前画面文字：{[t for t, _ in detail][:6]}')
             return self.round_wait('等待进入赴约对象页', wait=0.5)
         self.step_retry = 0
-        # 赴约对象默认就是刚选中的联系人；确认页直接点开始（新旧两个名字都试）。
+        # 赴约对象默认就是刚选中的联系人；确认页直接点开始同行。
         clicked_word: str | None = None
         for word in self.START_COMPANION_WORDS:
             if self._click_text(detail, word):
@@ -540,7 +572,7 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
             user_dest = [
                 item
                 for item in self._read_user_dest(self.meet_agent)
-                if item not in self.dest_done
+                if self._dest_done_key(self.meet_agent, item) not in self.dest_done
             ]
             self.dest_queue = list(user_dest)
         if user_dest:
@@ -573,6 +605,14 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
         self.dest_current = self._as_text(self.dest_place)
         # 走到这里说明这次真的出发了（选区域页没了/黑屏过场）。
         return self.round_success('departed')
+
+    def _dest_done_key(self, agent: str, place: str) -> str:
+        """「某角色做完某地区」的标记键。
+
+        标记必须带角色名：只记地区名的话，安比做完「光映广场、六分街」之后，
+        比利的同样两个地区会被当成已经做过了、整段被过滤掉。
+        """
+        return f'{(agent or "").strip()}|{(place or "").strip()}'
 
     def _read_user_dest(self, name: str) -> list[str]:
         """读设置页给这个人勾的目的地：全名、短名、异格归本体都试一遍。"""
@@ -794,7 +834,7 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
 
         detail = self._all_texts()
         # 同行结束那屏（暗底，先于黑屏/加载判断处理）：
-        # 「是否结束与××的同行邀约?」→ 点「确认」。
+        # 「是否结束与××的同行？」→ 点「确认」。
         # 「退出同行」由玩家自己点（游戏里那一栏插件认不到，也不去乱点）。
         stage = classify_end_screen(detail)
         if stage == END_CONFIRM:
@@ -901,12 +941,18 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
         self.hint_fallback_done = False
         self.dialogue_rounds = 0
         self.selected_cards.clear()
-        # 这次去的地区记成"已做"，下次不再选它。
-        if self.dest_current and self.dest_current not in self.dest_done:
-            self.dest_done.append(self.dest_current)
+        # 这次去的地区记成"已做"，下次不再选它。标记一定带角色名：
+        # 只记地区名的话，安比做完「光映广场、六分街」会把比利的同样两个地区也算成做过了。
+        done_key = self._dest_done_key(self.meet_agent, self.dest_current)
+        if self.dest_current and done_key not in self.dest_done:
+            self.dest_done.append(done_key)
             log.info('密友同行：「%s」的「%s」做完了', self.meet_agent, self.dest_current)
         self.dest_current = ''
-        remaining = [item for item in self.dest_queue if item not in self.dest_done]
+        remaining = [
+            item
+            for item in self.dest_queue
+            if self._dest_done_key(self.meet_agent, item) not in self.dest_done
+        ]
         if remaining:
             self.dest_queue = remaining
             log.info(
@@ -925,6 +971,7 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
         # （用户 m20837 反馈：安比两个地区都做完了，回到列表后又点了安比）。
         if self.meet_agent:
             self.processed_contacts.add(self.meet_agent)
+            self.completed_agents.add(self._norm_name(self.meet_agent))
         self.success_count += 1
         reason = f'已完成 {self.success_count} 人'
         summary = self._summary(reason)

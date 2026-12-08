@@ -141,9 +141,66 @@ def characters_dir() -> Path:
     return _user_characters_dir
 
 
+_NAME_STRIP_CHARS = ' \u3000·・•．.、'
+
+
+def drop_generic_form_names(names: list[str], extras: list[str]) -> list[str]:
+    """去掉多形态共用的「光杆名字」。
+
+    同一个角色有多个形态时，游戏里用的是完整名字（德蕾琪娜·挽昼 / 林德薇恩·挽昼 / 艾尔妲·挽昼），
+    而角色表里还留着一个光杆名字「挽昼」。这个光杆名字分不清是哪一个形态，选中它没法对应
+    到具体的角色文件夹，所以在列表里去掉它 —— 只要有两个以上的角色文件夹以它结尾，就认为它
+    是多形态的共用名。`extras` 是 `data/characters` 下的文件夹名。
+    """
+    def plain(text: str) -> str:
+        for ch in _NAME_STRIP_CHARS:
+            text = text.replace(ch, '')
+        return text
+
+    plain_extras = [plain(item) for item in extras]
+    result: list[str] = []
+    for name in names:
+        base = plain(name)
+        forms = [
+            item for item in plain_extras
+            if item != base and item.endswith(base) and len(item) >= len(base) + 2
+        ]
+        if name not in extras and len(forms) >= 2:
+            continue
+        result.append(name)
+    return result
+
+
+def resolve_character_name(characters_dir: Path, agent: str) -> str:
+    """把写出来的角色名对到已有的角色文件夹名。
+
+    角色文件夹名里可能带间隔号（「德蕾琪娜·挽昼」），用户在设置页手打时常常不打那个点。
+    直接按名字拼路径会另建一个空文件夹、规则看着像丢了，所以先按去掉间隔号的名字找一遍
+    已有的文件夹；找不到就原样返回（当作新角色）。
+    """
+    name = (agent or '').strip()
+    if not name or not characters_dir.is_dir():
+        return name
+    if (characters_dir / name).is_dir():
+        return name
+
+    def plain(text: str) -> str:
+        for ch in _NAME_STRIP_CHARS:
+            text = text.replace(ch, '')
+        return text
+
+    target = plain(name)
+    if not target:
+        return name
+    for path in characters_dir.iterdir():
+        if path.is_dir() and plain(path.name) == target:
+            return path.name
+    return name
+
+
 def meet_file_path(characters_dir: Path, agent: str) -> Path | None:
     """角色名对应的 meet.yml 路径；角色名为空返回 None。"""
-    name = (agent or '').strip()
+    name = resolve_character_name(characters_dir, agent)
     if not name or '/' in name or '\\' in name:
         return None
     return characters_dir / name / MEET_FILE_NAME
@@ -360,7 +417,7 @@ def destinations_file(characters_dir: Path) -> Path:
 
 def read_rule_places(characters_dir: Path, agent: str) -> list[str]:
     """把规则表里写的地点归到地区：只看它属于哪个已知地区（六分街/光映广场…）。"""
-    path = characters_dir / (agent or '').strip() / 'rules.yml'
+    path = characters_dir / resolve_character_name(characters_dir, agent) / 'rules.yml'
     if not (agent or '').strip() or not path.is_file():
         return []
     try:
@@ -397,7 +454,7 @@ def read_rule_spots(characters_dir: Path, agent: str, area: str) -> list[str]:
     例如安比的规则表写「六分街报刊亭」，area=六分街时返回 ['报刊亭']。
     规则表里没有这个地区的地点就返回空 —— 不拿同行地点表去猜（用户 m20262）。
     """
-    name = (agent or '').strip()
+    name = resolve_character_name(characters_dir, agent)
     target = (area or '').strip()
     path = characters_dir / name / 'rules.yml'
     if not name or not target or not path.is_file():
@@ -484,7 +541,7 @@ def read_destinations(characters_dir: Path) -> dict[str, list[str]]:
 
 def read_destination_list(characters_dir: Path, agent: str) -> list[str]:
     """读出这个角色设的全部同行地区；没设返回空列表。"""
-    name = (agent or '').strip()
+    name = resolve_character_name(characters_dir, agent)
     if not name:
         return []
     return read_destinations(characters_dir).get(name, [])

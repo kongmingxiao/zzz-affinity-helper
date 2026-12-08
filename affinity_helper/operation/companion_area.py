@@ -29,7 +29,7 @@ class CompanionAreaMixin:
     TEXT_SELECT_AREA = '选择同行区域'
     TEXT_DESTINATION = '心愿目的地'
     TEXT_DEPART = '出发'
-    # 点完「出发」后弹的那个确认框：「是否向某某发出邀约同行？」左边「取消」、右边「确认」。
+    # 点完「出发」后弹的那个确认框：「是否与某某一同前往某某赴约同行？」左边「取消」、右边「确认」。
     TEXT_INVITE_ASK = ('是否向', '是否与', '发出邀约同行', '赴约同行', '邀约同行')
     TEXT_INVITE_CONFIRM = '确认'
     TEXT_INVITE_OK = ('确认', '确定')  # 这个框的确认按钮可能写「确认」也可能写「确定」
@@ -123,7 +123,7 @@ class CompanionAreaMixin:
                 )
                 return 'click_failed'
             # 第一次点「出发」没离开这一页：**绝对不能再点卡片**。
-            # 卡片上盖着「是否向…发出邀约同行」确认框时点下去，很容易点到弹窗的
+            # 卡片上盖着「是否与…一同前往…赴约同行」确认框时点下去，很容易点到弹窗的
             # 「取消」，把这次邀约取消掉（2026-12-04 两次事故就是这么来的）。
             for attempt in range(2):
                 if self._game_stopped():
@@ -158,7 +158,7 @@ class CompanionAreaMixin:
         # 同样先看有没有确认框：弹窗盖着的时候点卡会点到「取消」。
         detail = self._all_texts()
         if self._invite_dialog_visible(detail):
-            log.warning('选择同行区域：屏幕上有「是否向…发出邀约同行」弹窗，先不点卡片，交给上层点「确认」')
+            log.warning('选择同行区域：屏幕上有「是否与…一同前往…赴约同行」弹窗，先不点卡片，交给上层点「确认」')
             return 'wait'
         for text, pos in detail:
             if pos.y < 250 or pos.y > 900:
@@ -185,7 +185,7 @@ class CompanionAreaMixin:
     def _depart_and_wait(self) -> bool:
         """点一次「出发」，等画面离开「选择同行区域」页；真的离开了才算成功。
 
-        实际流程：点「出发」→ 游戏弹「是否向某某发出邀约同行？」（左「取消」、右「确认」）
+        实际流程：点「出发」→ 游戏弹「是否与某某一同前往某某赴约同行？」（左「取消」、右「确认」）
         → 点「确认」→ 直接进地图见面（不会再回这个选区域页）。
 
         以前的做法是「点完出发等 1.4 秒、只看一眼确认框」，实际确认框要 1 秒多才弹，
@@ -200,10 +200,10 @@ class CompanionAreaMixin:
             # 上一轮留下的确认框还在：先把它确认掉（只点这一次）
             if self._click_invite_confirm(detail):
                 self._confirm_clicked = True
-                log.info('选择同行区域：确认框已经弹出，点了右边的确定')
+                log.info('选择同行区域：确认框已经弹出，点了右边的「确认」')
                 self._hint_meet_now()
                 return self._wait_left_area_page(seconds=3.0)
-            log.warning('选择同行区域：有「是否向…发出邀约同行」弹窗，但找不到确定的按钮（绝不点取消）')
+            log.warning('选择同行区域：有「是否与…一同前往…赴约同行」弹窗，但找不到确定的按钮（绝不点取消）')
             return False
         before = self._refresh_screen()
         base_bright = self._screen_brightness(before)
@@ -270,12 +270,12 @@ class CompanionAreaMixin:
             log.warning('选择同行区域：提前弹提示失败（%s）', exc)
 
     def _invite_dialog_visible(self, detail: list[tuple[str, Point]] | None = None) -> bool:
-        """当前画面有没有「是否向…发出邀约同行？」这个确认框。
+        """当前画面有没有「是否与…一同前往…赴约同行？」这个确认框。
 
         认三种情况，任何一种成立就算：
-        1. 读到「是否向 / 发出邀约同行」这类标题；
+        1. 读到「是否与 / 是否向 / 赴约同行」这类标题；
         2. 同一页同时读到「取消」和「确认」（有时标题那行被挡住/认错字，只剩两个按钮）；
-        3. 同一页同时读到「取消」和「确定」（这个框的按钮也可能写成「确定」）。
+        3. 同一页同时读到「取消」和「确定」（这一栏是同一颗按钮，不同版本印的字可能不同）。
         """
         texts = self._all_texts() if detail is None else detail
         if any(any(word in text for word in self.TEXT_INVITE_ASK) for text, _pos in texts):
@@ -288,12 +288,12 @@ class CompanionAreaMixin:
         return has_cancel and has_ok
 
     def _click_invite_confirm(self, detail: list[tuple[str, Point]] | None = None) -> bool:
-        """点确认框右边那个「确认 / 确定」。
+        """点确认框右边那个「确认」。
 
         顺序：
         1. 直接找写着「确认」或「确定」的那段文字点它（排除同时含「取消」的文字）；
         2. 认不出按钮文字时，找左边的「取消」，点它右边 250 像素的位置
-           （实测这个框是左右两个按钮：取消在左、确定在右，间距约 250 像素）。
+           （实测这个框是左右两个按钮：取消在左、确认在右，间距约 250 像素）。
         任何情况下都不点「取消」本身。
         """
         texts = self._all_texts() if detail is None else detail
@@ -319,7 +319,7 @@ class CompanionAreaMixin:
             target = Point(pos.x + 250, pos.y)
             self.ctx.controller.click(target)
             log.info(
-                '选择同行区域：没认出「确认/确定」这几个字，按「取消」右边的位置点了 (%d, %d)',
+                '选择同行区域：没认出「确认」这两个字，按「取消」右边的位置点了 (%d, %d)',
                 target.x,
                 target.y,
             )
@@ -811,10 +811,10 @@ class CompanionAreaMixin:
         先找完全一样的文字（「光映广场」和「光映广场HIA俱乐部」要分得开），
         再退回「包含」匹配；「心愿目的地」那一行写着同一个地名，不能点到它。
         """
-        # 弹窗（是否向…发出邀约同行）还盖在屏幕上时，点卡会点到弹窗按钮上，
+        # 弹窗（是否与…一同前往…赴约同行）还盖在屏幕上时，点卡会点到弹窗按钮上，
         # 所以先认一下：有弹窗就先不点卡。
         if self._invite_dialog_visible():
-            log.warning('选择同行区域：屏幕上有「是否向…发出邀约同行」弹窗，先不点卡片')
+            log.warning('选择同行区域：屏幕上有「是否与…一同前往…赴约同行」弹窗，先不点卡片')
             return False
         for text, pos in texts:
             if pos.y < 250 or pos.y > 900:

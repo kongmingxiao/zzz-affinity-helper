@@ -1,0 +1,14 @@
+- id: auto_艾尔妲·挽昼_01
+  agent: 艾尔妲·挽昼
+  option_priority:
+  - 艾尔妲也可以有自己的生活
+  score: 3.0
+  enabled: true
+- id: auto_艾尔妲·挽昼_02
+  agent: 艾尔妲·挽昼
+  option_priority:
+  - 因为我想记住今天的回忆
+  score: 3.0
+  enabled: true
+  place: 布亚斯特城区-片刻闲门口
+  time: 上午、下午
