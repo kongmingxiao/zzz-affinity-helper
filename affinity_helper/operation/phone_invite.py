@@ -265,6 +265,16 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
             return False
         return not any(word in cleaned for word in ('确认', '取消', '是否'))
 
+    def _fail(self, reason: str) -> OperationRoundResult:
+        """统一失败出口：写清原因，交给上层报截图和日志。
+
+        「点到了别人又退不回列表」这类死路要在这里收，否则会变成 AttributeError，
+        报错窗口只显示一句看不懂的异常，盖住真正的原因。
+        """
+        self.end_reason = reason
+        log.error('手机邀约停止：%s', reason)
+        return self.round_fail(reason)
+
     def _area_center(self, area_name: str) -> Point:
         """取按钮区域中心；区域缺失时返回屏幕中心，避免空指针。"""
         area = self.ctx.screen_loader.get_area(SCREEN_NAME, area_name)
@@ -979,7 +989,7 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
             return self.round_wait('点了「开始邀约同行」', wait=0.6)
 
         # ⑤ 赴约确认框（「是否向…发出邀约同行？」/「是否与…赴约同行？」）→ 点「确认」。
-        if any(self._has_text(detail, word) for word in TEXT_INVITE_ASK):
+        if any(self._has_text(detail, word) for word in self.TEXT_INVITE_ASK):
             if self.confirm_invite_dialog(detail):
                 return self.round_wait('点了「确认」，等游戏送到见面地点', wait=0.8)
 
