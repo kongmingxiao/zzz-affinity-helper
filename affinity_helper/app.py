@@ -19,6 +19,7 @@ from zzz_od.application.zzz_application import ZApplication
 from . import const, screenshot
 from .config import AffinityHelperConfig, PhoneModeEnum
 from .operation.affinity_dialogue import (
+    PHONE_BLANK_POINT,
     AffinityDecision,
     OptionClickGuard,
     OptionItem,
@@ -26,10 +27,14 @@ from .operation.affinity_dialogue import (
     clean_old_decisions,
     detect_agent,
     dialog_text_rect,
+    find_agent_in_texts,
     has_dialog_text,
+    has_phone_ui,
     log_decision,
     now_seconds,
     read_options,
+    read_phone_latest_message,
+    read_phone_reply_options,
 )
 from .operation.companion_end import (
     END_CONFIRM,
@@ -55,7 +60,6 @@ class AffinityHelperApp(StoryModeMixin, ZApplication):
     MAX_BLACK_CLICKS = 12  # 黑屏连续点这么多次还没变化，就先停手，免得点空
     LOADING_STUCK_ROUNDS = 30  # 连续这么多轮都判成「加载动画」，就打一条醒目提示（多半是卡住了）
     BLACK_CLICK_INTERVAL = 0.35  # 两次黑屏点击之间至少隔这么久（原来 1 秒，用户嫌点得慢）
-    DIALOGUE_STOP_ROUNDS = 6  # 聊完之后连续这么多轮没对话，就认为这一轮结束了（约 3 秒）
     DIALOG_AFTER_CLICK_SECONDS = 2.0  # 刚点过对话后这段时间内认不出字，默认还在对话里，继续点
 
     def __init__(self, ctx, config: AffinityHelperConfig) -> None:
@@ -76,6 +80,7 @@ class AffinityHelperApp(StoryModeMixin, ZApplication):
         self._failed_node: str | None = None  # 出错的步骤名，手机邀约子流程会填更精确的名字
         self._last_visual_state: str = ''  # 上一轮看到的画面类型，只在变化时打日志
         self._story_rounds: int = 0  # 连续判定为剧情画面的轮数，用来兜底退出剧情接管
+        self._skip_confirm_attempts: int = 0  # 同一个跳过确认框已经点了几次（超过上限就停手）
         self._last_op: object | None = None  # 最近执行的子流程，失败时要取它「失败那一轮」的截图
         self._black_clicks: int = 0  # 这轮黑屏连续点了几次
         self._loading_rounds: int = 0  # 连续判成「加载动画」的轮数（卡住提醒用）
@@ -105,9 +110,12 @@ class AffinityHelperApp(StoryModeMixin, ZApplication):
         self._failed_node = None
         self._last_visual_state = ''
         self._story_rounds = 0
+        self._skip_confirm_attempts = 0
         self._last_op = None
         self._black_clicks = 0
         self._black_click_at = 0.0
+        self._phone_msg_click_at = 0.0
+        self._phone_msg_blank_toggle = False
         self._loading_rounds = 0
         self._in_dialogue = False
         self._off_dialogue_rounds = 0
@@ -165,6 +173,7 @@ class AffinityHelperApp(StoryModeMixin, ZApplication):
         return ' '.join(str(getattr(item, 'data', '') or '') for item in items)
 
     @node_from(from_name='按模式运行', status='to_dialogue')
+    @node_from(from_name='手机模式', status='to_dialogue')
     @node_from(from_name='监测好感度对话')
     @operation_node(name='监测好感度对话')
     def monitor_dialogue(self) -> OperationRoundResult:
@@ -299,6 +308,7 @@ class AffinityHelperApp(StoryModeMixin, ZApplication):
         summaries: list[str] = []
         full_agents: set[str] = set()
         transported = False  # 这一轮里已经传送到录像店-房间：后面的子流程不再重复传送
+        invited = 0  # 这一轮手机邀约真正约上的人数（约上 0 个就不切好感度对话）
 
         if do_prescan and (do_invite or do_companion):
             log.info('好感度助手：开始查满好感')
@@ -340,6 +350,7 @@ class AffinityHelperApp(StoryModeMixin, ZApplication):
                 return self.round_fail(status)
             summaries.append(status)
             transported = True
+            invited += int(getattr(op, 'success_count', 0) or 0)
 
             # 第一轮里「橙色表情看不清」的联系人：只查这几个人，再补一轮邀约。
             pending = set(op.pending_agents)
@@ -390,6 +401,25 @@ class AffinityHelperApp(StoryModeMixin, ZApplication):
                             self._failed_node = current.name
                         return self.round_fail(status)
                     summaries.append(status)
+                    invited += int(getattr(op2, 'success_count', 0) or 0)
+
+        # 用户 2026-12-12 定的：手机邀约这一整轮跑完，就切到「好感度对话」，
+        # 不管这一轮约上了几个人（剩余邀约 0/3、一个都没约上也要切）——
+        # 以前写成「约上 >0 才切」，结果 0 人就整轮结束，用户问「怎么没换」。
+        if do_invite and not do_companion:
+            self._in_dialogue = False
+            self._off_dialogue_rounds = 0
+            self._dialog_clicked_at = 0.0
+            self._dialog_started_at = None
+            self._wait_anchor = None
+            self._black_clicks = 0
+            self._loading_rounds = 0
+            log.info(
+                '好感度助手：这一轮手机邀约跑完了（约上 %d 人），接着切到好感度对话：'
+                '你走过去找人聊，程序点选项，聊完自动收工',
+                invited,
+            )
+            return self.round_success('to_dialogue')
 
         if do_companion:
             log.info('好感度助手：开始密友同行')
@@ -520,6 +550,43 @@ class AffinityHelperApp(StoryModeMixin, ZApplication):
         self._loading_rounds = 0
         return self.round_success('dialogue_done')
 
+    def _click_phone_option(
+        self, agent: str | None, options: list[OptionItem]
+    ) -> OperationRoundResult:
+        """手机聊天里读到了选项：交给同一个规则表选一个点掉。"""
+        if self._decision is None:
+            return self.round_wait('规则未初始化', wait=self.config.check_interval)
+        chosen_index, rule_matched = self._decision.choose(
+            agent,
+            options,
+            self.config.use_rule_table,
+            self.config.default_option,
+            '',
+        )
+        if chosen_index < 0:
+            return self.round_wait('手机聊天：没有可点击的选项', wait=self.config.check_interval)
+        now = time.time()
+        chosen = options[chosen_index]
+        option_set = {item.text for item in options}
+        if self._option_guard.in_hold(now):
+            return self.round_wait('手机聊天：刚点过，等画面变', wait=self.config.check_interval)
+        self.ctx.controller.click(chosen.click_pos)
+        self._option_guard.record(now, chosen.text, option_set)
+        log_decision(
+            self._data_dir,
+            agent or '手机聊天',
+            options,
+            chosen_index,
+            rule_matched,
+            self.config.log_decisions,
+        )
+        source = '规则' if rule_matched else '未知选项'
+        log.info('好感度助手：%s 选项「%s」（%s）', agent or '手机聊天', chosen.text, source)
+        return self.round_wait(
+            f'手机聊天里出现选项，点了「{chosen.text}」',
+            wait=self.config.check_interval,
+        )
+
     def _handle_off_dialogue(self, screen) -> OperationRoundResult:
         """没认出好感度对话时：黑屏过场点一下，加载动画只等，其它按空闲等待。
 
@@ -533,6 +600,38 @@ class AffinityHelperApp(StoryModeMixin, ZApplication):
         end_result = self._handle_companion_end(screen)
         if end_result is not None:
             return end_result
+
+        # 手机聊天里的选项也是要点的：手机界面的选项是白底长条（不是右侧白字），
+        # 用 read_phone_reply_options 单独读，读到就按规则点，读不到才原地等。
+        phone_texts = self._screen_text_list(screen)
+
+        # 地图/任务追踪面板：界面底色暗、中间又有大段任务说明文字，会被下面的
+        # 「黑屏过场点一下」和「点对话框继续」各点中一次，在地图上乱点（点中
+        # 任务面板的「前往」就带出导航）。看到地图/任务面板的字就一律不点、只等。
+        map_words = ('区域信息', '区域切换', '快捷导航', '停止追踪')
+        if any(word in text for text in phone_texts for word in map_words):
+            return self._handle_idle('画面是地图/任务追踪面板，先不点（等你关掉地图再继续）')
+
+        if has_phone_ui(phone_texts):
+            phone_options = read_phone_reply_options(self.ctx, screen)
+            if phone_options:
+                return self._click_phone_option(find_agent_in_texts(phone_texts), phone_options)
+            # 没有选项面板时，点最新一条消息让对话继续（用户 2026-12-12 明确要求）。
+            # 消息和空白处轮流点：只点消息会一直点在同一个气泡上，空白处那次用来让对话加速。
+            # 只点消息气泡/空白，不当选项、不进规则表；0.9 秒内只点一次，避免连点把话跳过。
+            latest = read_phone_latest_message(screen)
+            now = now_seconds()
+            if now - self._phone_msg_click_at >= 0.9:
+                if latest is not None and not self._phone_msg_blank_toggle:
+                    self.ctx.controller.click(latest)
+                    self._phone_msg_click_at = now
+                    self._phone_msg_blank_toggle = True
+                    return self._handle_idle('好感度助手：手机聊天没有选项，点最新一条消息让对话继续')
+                self.ctx.controller.click(PHONE_BLANK_POINT)
+                self._phone_msg_click_at = now
+                self._phone_msg_blank_toggle = False
+                return self._handle_idle('好感度助手：手机聊天没有选项，点一下空白处加速对话')
+            return self._handle_idle('好感度助手：手机聊天刚点过，等它往下走')
 
         kind = classify_black_screen(screen)
         now = now_seconds()
@@ -569,7 +668,11 @@ class AffinityHelperApp(StoryModeMixin, ZApplication):
         story_options = read_options(self.ctx, screen)
         if story_options:
             chosen = story_options[0]
-            now2 = now
+            # 这里必须用 time.time()：选项防抖（OptionClickGuard）在正常对话分支里是按
+            # time.time() 记时间的，而本函数的 now 是单调时钟 now_seconds()。两者相减是
+            # 一个很大的负数，in_hold 永远为真 → 剧情选项每轮都在「原地再点」，永远不真正
+            # 点选项、也永远不前进（2026-12-10 的「剧情选项：点击保护期」死循环）。
+            now2 = time.time()
             if self._option_guard.in_hold(now2):
                 self.ctx.controller.click(press_time=0.001)
                 return self.round_wait('剧情选项：点击保护期，原地再点', wait=self.config.check_interval)
@@ -602,22 +705,14 @@ class AffinityHelperApp(StoryModeMixin, ZApplication):
             self.ctx.controller.click(press_time=0.001)
             return self.round_wait('好感度助手：对话后画面还没稳，再点一下继续', wait=0.2)
 
-        # 刚还在对话里、现在画面没对话了：多半是这一轮聊完了。
-        # 连等几秒再确认（中间可能有个短过场），确认后按「聊完」正常结束，
-        # 而不是干等到「最长等待」再报失败。
+        # 用户 2026-12-12 定的：玩家可能传送到别的地方接着聊，画面短暂没有对话不能算聊完。
+        # 这里**不自动结束**，一直等你回来接着聊、或你自己点停止；
+        # 只有设置里「最长等待」不是 0 时才会按它超时报错（0 = 一直等）。
         if self._in_dialogue:
+            if self._off_dialogue_rounds == 0:
+                log.info('好感度助手：画面暂时没有对话，等你继续（不会自动结束）')
             self._off_dialogue_rounds += 1
-            if self._off_dialogue_rounds >= self.DIALOGUE_STOP_ROUNDS:
-                log.info(
-                    '好感度助手：画面已经没有对话（连等 %d 轮），这一轮聊完了，结束',
-                    self._off_dialogue_rounds,
-                )
-                self._in_dialogue = False
-                self._off_dialogue_rounds = 0
-                self._dialog_clicked_at = 0.0
-                self._dialog_started_at = None
-                return self.round_success('dialogue_done')
-            return self._handle_idle('刚离开对话，再等两秒确认是不是聊完了')
+            return self._handle_idle('好感度对话：等你继续（不会自动结束）')
         return self._handle_idle('好感度对话：还没进对话，等你靠近代理人')
 
     def _handle_idle(self, hint: str = '未识别到好感度对话，继续等待') -> OperationRoundResult:

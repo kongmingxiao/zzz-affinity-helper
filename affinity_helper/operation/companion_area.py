@@ -55,6 +55,10 @@ class CompanionAreaMixin:
         '维尔乌姆',
     )
 
+    # 「心愿目的地」和卡片上的印字可能差一个尾巴（实机：心愿目的地写「芭莱大厦广场」，
+    # 卡片印「芭莱大厦前」）。开头有这么多字相同就按同一地区认，不再退回猜粉色标记。
+    DEST_NAME_PREFIX_MIN = 4
+
     # 「心愿目的地」那张卡上会插一面粉色地图标（截图实测：色相 140~178、S≥60、V≥90，
     # 面积 600~1300；同屏只有一张卡带这个标记，别的卡一块粉色都没有）。
     PINK_HUE_MIN = 140
@@ -209,12 +213,16 @@ class CompanionAreaMixin:
         base_bright = self._screen_brightness(before)
         if not self._click_text(detail, self.TEXT_DEPART):
             return False
-        # 点完出发：最多盯 8 秒（弹窗要 1~2 秒才出来）
+        # 点完出发：最多盯 3.5 秒。确认框正常 0.3~1.5 秒就出来（2026-12-12 17:07:26 实测
+        # 点卡后 2.8 秒弹出）；真没反应再等也不会变，早点退出交给上层重试，别干等 8 秒。
         started = time.monotonic()
-        deadline = started + 8.0
+        deadline = started + 3.5
         dark_rounds = 0
         while time.monotonic() < deadline:
             time.sleep(0.2)
+            if self._game_stopped():
+                log.info('选择同行区域：检测到你按了暂停/停止，不再等「出发」')
+                return False
             if self._in_companion_hud_now():
                 return True
             detail = self._all_texts()
@@ -561,14 +569,40 @@ class CompanionAreaMixin:
         """把「心愿目的地」里的地名对上卡名：如「光映广场茶奶店」→「光映广场」。
 
         对不上就返回空列表（交给后面的粉色标记 / 同行地点表）。
+        除「卡名是地名的一部分」，开头至少 DEST_NAME_PREFIX_MIN 个字相同也算同一地区
+        （游戏两处印法可能差一个尾巴），这么认的时候打日志，方便事后复核有没有认错。
         """
         if not place:
             return []
         text = place.replace(' ', '')
-        names = [name for name in self.AREA_CARD_TEXTS if name in text]
+        names: list[str] = []
+        for name in self.AREA_CARD_TEXTS:
+            if name in text:
+                names.append(name)
+                continue
+            common = self._common_prefix_len(name, text)
+            if common >= self.DEST_NAME_PREFIX_MIN:
+                names.append(name)
+                log.info(
+                    '选择同行区域：「心愿目的地」写的是「%s」，卡片上印的是「%s」，'
+                    '开头 %d 个字相同，按同一地区认',
+                    place,
+                    name,
+                    common,
+                )
         # 长的优先（「芭莱大厦前」不要被「芭莱大厦」之类短名抢先），再按出现位置排。
-        names.sort(key=lambda item: (-len(item), text.find(item)))
+        names.sort(key=lambda item: (-len(item), text.find(item) if item in text else len(text)))
         return names
+
+    @staticmethod
+    def _common_prefix_len(left: str, right: str) -> int:
+        """两个字符串从头开始相同的字数。"""
+        count = 0
+        for a, b in zip(left, right):
+            if a != b:
+                break
+            count += 1
+        return count
 
     def _turn_area_page(self, direction: int) -> bool:
         """左右翻一页地点卡：direction 1=下一页，-1=上一页。"""

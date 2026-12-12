@@ -48,6 +48,8 @@ _STORY_WORDS: tuple[str, ...] = ('菜单', '跳过', '自动')
 _STORY_SCAN_RECT = Rect(1500, 0, 1920, 400)
 # 连续这么多轮都在剧情、点了按钮也没进展，就交回普通对话处理
 _MAX_STORY_ROUNDS = 15
+# 同一个跳过确认框最多点几次；超过就停手不再点（防止点空了还一直连点）
+_MAX_SKIP_CONFIRM_ATTEMPTS = 3
 
 
 class StoryModeMixin:
@@ -58,6 +60,7 @@ class StoryModeMixin:
     last_screenshot: MatLike
     _main_story_click_time: float
     _story_rounds: int
+    _skip_confirm_attempts: int
 
     def _story_area(self) -> ScreenArea | None:
         """取委托助手画面里已有的「文本-剧情右上角」区域（判定和点按钮都用它）。"""
@@ -107,10 +110,59 @@ class StoryModeMixin:
         """
         if detect_agent(self.ctx, screen) is not None:
             return None
+        # 跳过确认框先处理：它盖住右上角按钮，不先点掉的话下面永远找不到剧情按钮。
+        if self._click_skip_confirm_area(screen):
+            return self.round_wait('点了跳过剧情的确认', wait=0.2)
         story = self._find_story_button(screen)
         if story is None:
             return None
         return self._handle_story_mode(screen, story)
+
+    def _skip_confirm_visible(self, screen: MatLike) -> bool:
+        """画面上有没有「是否跳过…的剧情?」确认框（只认，不点）。
+
+        必须扫整屏：确认框在画面中间，_story_ocr_items 只读右上角，读不到它。
+        必须同时看到「是否跳过」和「确认」才算，避免把别处的确认键认成它。
+        """
+        try:
+            items = self.ctx.ocr_service.get_ocr_result_list(image=screen) or []
+        except Exception as exc:  # OCR 出错不该让流程崩
+            log.warning('好感度助手：识别跳过确认框失败：%s', exc)
+            return False
+        pairs = [
+            (str(getattr(item, 'data', '') or ''), item.center) for item in items
+        ]
+        joined = ''.join(text.replace(' ', '') for text, _pos in pairs)
+        return '是否跳过' in joined and '确认' in joined
+
+    def _click_skip_confirm_area(self, screen: MatLike) -> bool:
+        """看到跳过剧情的确认框时，按「委托助手 / 对话框确认」按钮区域点一次。
+
+        只按区域点、不按认出来的文字中心点：实测点文字中心经常点空（字在按钮里偏上），
+        表现为「点了两次确认框还在」。同一个框连续点 _MAX_SKIP_CONFIRM_ATTEMPTS 次
+        还关不掉就停手不再点，打一条警告交给下一轮/玩家，避免无脑连点。
+        """
+        if not self._skip_confirm_visible(screen):
+            self._skip_confirm_attempts = 0
+            return False
+        if self._skip_confirm_attempts >= _MAX_SKIP_CONFIRM_ATTEMPTS:
+            if self._skip_confirm_attempts == _MAX_SKIP_CONFIRM_ATTEMPTS:
+                log.warning(
+                    '好感度助手：跳过剧情的确认框已经点了 %d 次还没关掉，先不再点'
+                    '（看看是不是弹了别的窗口，或游戏没收到点击）',
+                    self._skip_confirm_attempts,
+                )
+                self._skip_confirm_attempts += 1  # 只警告一次
+            return False
+        result = self.round_by_find_and_click_area(
+            screen, '委托助手', '对话框确认', pre_delay=0,
+        )
+        if not result.is_success:
+            return False
+        self._skip_confirm_attempts += 1
+        self._main_story_click_time = time.time()
+        log.info('好感度助手：跳过剧情，点了弹窗里的「确认」')
+        return True
 
     def _handle_story_mode(
         self,
@@ -123,6 +175,11 @@ class StoryModeMixin:
         story 是宿主已经在右上角找到的按钮（词, 坐标），传进来避免重复识别；
         in_dialogue 表示这一轮已经认出好感度对话，此时即使有剧情按钮也不抢。
         """
+        # 「是否跳过…的剧情?」确认框优先：它弹出来会盖住右上角的「跳过」，宿主就找不到
+        # 剧情按钮了；原来只在找到剧情按钮时才去找确认键，结果框一直挂着没人点
+        # （2026-12-10 22:57 实机：框在屏幕上等了 40 多秒，程序一直「等待剧情动画结束」）。
+        if self._click_skip_confirm_area(screen):
+            return self.round_wait('点了跳过剧情的确认', wait=0.2)
         mode = self.config.story_mode
 
         now = time.time()
@@ -214,11 +271,18 @@ class StoryModeMixin:
         return None
 
     def _handle_story_auto(self, screen: MatLike) -> OperationRoundResult | None:
-        """等剧情自动播放：先看自动是否已开，没开就展开菜单再点自动。
+        """等剧情自动播放，照抄委托助手的自动模式（commission_assistant_app.py 剧情模式 自动分支）。
 
-        这里不点「中间选项区域」：那个区域跟好感度对话的选项框重叠，
-        点下去等于替玩家乱选答案，剧情播完就回不到规则表。
+        顺序：先点中间选项区域（模板定位，模板位置点了才有用）→ 看到「自动」就只等（1 秒看一眼）
+        → 只看到「菜单」就点开菜单等动画 → 再点模板「按钮-自动」切自动。
+        这里不点右侧区域，免得和好感度对话的选项框重叠、替玩家乱选答案。
         """
+        result = self.round_by_find_and_click_area(
+            screen, '委托助手', '中间选项区域', center_x=True, pre_delay=0,
+        )
+        if result.is_success:
+            return self.round_wait('点击中间选项', wait=0.5)
+
         area = self._story_area()
         if area is not None:
             result = self.round_by_ocr(screen, '自动', area=area)
@@ -227,6 +291,7 @@ class StoryModeMixin:
             result = self.round_by_ocr_and_click(screen, '菜单', area=area, pre_delay=0)
             if result.is_success:
                 return self.round_wait('尝试展开剧情菜单', wait=1)
+
         result = self.round_by_find_and_click_area(screen, '委托助手', '按钮-自动', pre_delay=0)
         if result.is_success:
             return self.round_wait('尝试切换到自动模式', wait=0.1)
@@ -235,23 +300,24 @@ class StoryModeMixin:
     def _handle_story_skip(
         self, screen: MatLike, word: str, pos: Point, now: float
     ) -> OperationRoundResult | None:
-        """跳过剧情：先点识别到的按钮，再按白字兜底点跳过/菜单/自动，最后点确认框。"""
+        """跳过剧情：照抄委托助手的跳过模式（commission_assistant_app.py「剧情模式」跳过分支）。
+
+        做法与原版一致：先点「跳过」（纯白字）；点不到就按「菜单 → 自动」优先级点，
+        让菜单展开后再点；每一轮都看一眼「确认」弹窗，弹出来就点；点过剧情按钮后
+        5 秒内只等（菜单展开有动画）。「点了没生效」不靠额外验证兜，靠下一轮再点一次。
+        """
         area = self._story_area()
 
-        if word == '跳过':
-            if self.ctx.controller.click(pos):
-                log.info('好感度助手：剧情模式点到跳过键')
-                return self._wait_after_story_skip(now)
-
+        clicked = False
         if area is not None:
-            # 识别到但点不动，或者只看到「菜单/自动」：先按白字找「跳过」
             result = self.round_by_ocr_and_click(
                 screen, '跳过', area=area, pre_delay=0, success_wait=0.4,
                 color_range=_WHITE_TEXT,
             )
-            if result.is_success:
-                return self._wait_after_story_skip(now)
-            # 主线遮罩后的按钮不直接识别，按优先级点菜单/自动
+            clicked = result.is_success
+        if clicked:
+            log.info('好感度助手：剧情模式点到跳过键')
+        elif area is not None:
             result = self.round_by_ocr_and_click_by_priority(
                 ['菜单', '自动'], area=area, pre_delay=0, color_range=_WHITE_TEXT,
             )
@@ -259,27 +325,10 @@ class StoryModeMixin:
                 self._main_story_click_time = now
                 return self.round_wait(f'点击剧情按钮 {result.status}', wait=0.1)
 
-        # 白字兜底也没点到：直接点自己识别到的按钮坐标，等菜单展开
-        if word != '跳过' and self.ctx.controller.click(pos):
-            self._main_story_click_time = now
-            return self.round_wait(f'点击「{word}」等待剧情菜单展开', wait=0.2)
+        confirm = self._click_skip_confirm_area(self.screenshot())
+        if confirm:
+            return self.round_wait('跳过剧情', wait=0.1)
 
-        return self.round_wait('看到剧情按钮但没点到，稍后重试', wait=0.5)
-
-    def _wait_after_story_skip(self, now: float) -> OperationRoundResult | None:
-        """点完跳过常会弹「是否跳过…的剧情?」框，等它刷出来再点「确认」。
-
-        截图里「确认」在 (1127,662)，正好落在委托助手「对话框确认」区域
-        (1022,544,1238,750) 里；弹窗有淡入动画，所以隔 0.4 秒再点，最多试 3 次。
-        """
-        for _ in range(3):
-            time.sleep(0.4)
-            confirm = self.round_by_find_and_click_area(
-                self.screenshot(), '委托助手', '对话框确认', pre_delay=0
-            )
-            if confirm.is_success:
-                log.info('好感度助手：跳过剧情，点了弹窗里的「确认」')
-                self._main_story_click_time = now
-                return self.round_wait('跳过剧情', wait=0.4)
-
-        return self.round_wait('已点跳过，等待剧情继续', wait=0.3)
+        if now - self._main_story_click_time <= 5:
+            return self.round_wait('等待跳过键和确认框', wait=0.1)
+        return None

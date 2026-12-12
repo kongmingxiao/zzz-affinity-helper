@@ -121,6 +121,24 @@ class AffinityHelperConfig(ApplicationConfig):
         self.update('check_interval', number)
 
     @property
+    def phone_check_interval(self) -> float:
+        """手机模式（邀约/密友同行）每一步的等待时间，最小 0.1 秒，默认 0.5 秒。"""
+        value = self.get('phone_check_interval', 0.5)
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            return 0.5
+        return max(0.1, number)
+
+    @phone_check_interval.setter
+    def phone_check_interval(self, value: float) -> None:
+        """设置手机模式的等待时间。"""
+        number = float(value)
+        if number < 0.1:
+            raise ValueError('phone_check_interval 不能小于 0.1 秒')
+        self.update('phone_check_interval', number)
+
+    @property
     def max_wait_seconds(self) -> float:
         """最长等待好感度对话的时间秒，0 表示不限时。"""
         value = self.get('max_wait_seconds', 0.0)

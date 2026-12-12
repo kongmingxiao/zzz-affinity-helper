@@ -24,11 +24,14 @@ from zzz_od.operation.transport import Transport
 from zzz_od.operation.zzz_operation import ZOperation
 
 from .affinity_dialogue import (
+    PHONE_BLANK_POINT,
     AffinityDecision,
     OptionItem,
     classify_black_screen,
     look_black,
     read_options,
+    read_phone_latest_message,
+    read_phone_reply_options,
 )
 from .companion_end import END_CONFIRM, classify_end_screen
 from .phone_contact import AREA_CONTACTS, PhoneContactMixin
@@ -45,7 +48,6 @@ AREA_TITLE = '标题-手机'
 AREA_REMAINING = '剩余邀约'
 AREA_INVITE_BUTTON = '按钮-邀约'
 AREA_CLOSE = '按钮-关闭手机'
-AREA_DIALOGUE_OPTIONS = '邀约对话-选项栏'
 AREA_DIALOGUE_TEXT = '邀约对话-文本框'
 AREA_INVITE_SLOTS = '邀约时段'
 AREA_JOIN_SCHEDULE = '邀约时段-加入日程'
@@ -89,8 +91,22 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
     SLOT_PATCH_HALF_W = 45  # 量格子时取的小块半宽
     SLOT_PATCH_HALF_H = 18
 
+    MEET_EXIT_MAX_ROUNDS = 4  # 卡在赴约页连点几次「退出同行」还退不出去就报错
     MAX_OPEN_RETRY = 20  # 按 Q 后最多等多少轮手机界面
     MAX_DIALOGUE_ROUNDS = 40  # 单次邀约对话最多点多少轮，防止死循环
+    INVITE_RETRY_MAX = 2  # 点了「邀约」没进聊天页（还停在详情页）时，最多补点几次
+    # 过期邀约的红色倒三角：挂在中间「私聊」会话行的右边缘（用户 2026-12-12 定的判据，只看这个标记）。
+    # 待校准：下面几个位置按 2026-12-12 的截图量的，实机点偏了就改这里。
+    AREA_CHAT_TAB: tuple[int, int, int, int] = (480, 248, 566, 320)  # 正上方中间「私聊」页签
+    EXPIRE_STRIP_X: tuple[int, int] = (600, 670)  # 私聊列表右边缘，倒三角所在的窄条
+    EXPIRE_STRIP_Y: tuple[int, int] = (300, 840)  # 列表上下范围（避开底部「日常信息」栏）
+    EXPIRE_ROW_CLICK_X = 470  # 点会话行时落在名字上
+    EXPIRE_DOT_S_MIN = 150  # 红色饱和度下限
+    EXPIRE_DOT_V_MIN = 130  # 红色亮度下限
+    EXPIRE_DOT_HUE_LOW = 10  # 红色色相（0~10）
+    EXPIRE_DOT_HUE_HIGH = 170  # 红色色相（170~180）
+    EXPIRE_DOT_ROW_MIN = 6  # 这一行红像素至少这么多才算有倒三角
+    STUCK_MAX_ROUNDS = 4  # 同一个选项连着这么多轮点不掉（换也没得换），就停下报错
     MAX_FINISH_RETRY = 120  # 结束界面最多等多少轮（要熬过黑屏过场 + 地图加载 + 见面对话）
     MAX_SLOT_TRIES = 4  # 时段最多试几个（正好四个）
     MAX_EMPTY_ROUNDS = 10  # 对话里连续这么多轮没角色名也没选项，就认为对话结束
@@ -117,7 +133,10 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
     ) -> None:
         """保存配置和决策器，重置本轮统计。full_agents 里是查满好感已确认满的角色。
 
-        only_agents 不为空时，本轮只邀这些人（第二轮补邀：橙色表情看不清、去合作者查过之后没满的）。
+        only_agents 不为空时，本轮只邀这些人：第一轮里橙色表情实在看不清的人，
+        app 会先去合作者页只查这几人，再把没满的交给第二轮补邀。
+
+        pending_agents 记的就是第一轮「看不清」的人：当轮不点，等合作者页补查完再决定。
 
         skip_first_transport 为 True 时，第一次进「准备传送」不再传送：手机模式一轮里
         已经传过一次，后面的补邀接着在同一个地方跑就行。
@@ -135,11 +154,15 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
         self.only_agents: set[str] | None = (
             {self._norm_name(name) for name in only_agents} if only_agents else None
         )
-        self.pending_agents: set[str] = set()  # 橙色表情看不清、等查满确认的角色
+        self.pending_agents: set[str] = set()  # 卡片橙色表情看不清、留到合作者页补查的人
         self.success_count: int = 0
         self.attempt_count: int = 0
+        self.invite_retry: int = 0  # 点了「邀约」但没进聊天页时，重试次数
         self.skip_full_trust: int = 0
         self.processed_contacts: set[str] = set()
+        self.meet_exit_retry: int = 0  # 连续几轮卡在赴约页（超过上限就报错）
+        self.in_expired_chat: bool = False  # 当前这段聊天是不是过期邀约（回完只回私聊，不点邀约）
+        self._expired_closed: int = 0  # 过期私聊连续几轮看不到聊天页（2 轮就当它关了）
         self.current_contact: str = ''  # 当前正在邀约的联系人（对话规则按它对角色）
         self.open_retry: int = 0
         self.phone_gone_rounds: int = 0  # 连续几轮看不到手机界面（要连续两轮才重开手机）
@@ -149,6 +172,10 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
         self._chosen_at: float = 0.0
         self._same_option_text: list[str] | None = None
         self._same_option_rounds: int = 0
+        self._last_option_text: str = ''  # 上一次点过的选项（归一化后），用来判断该不该换一个
+        self._stuck_rounds: int = 0  # 选项连着几轮点不掉
+        self._chat_click_at: float = 0.0  # 手机聊天里最近一次「推进对话」点击的时间
+        self._chat_blank_toggle: bool = False  # 上一轮点的是空白处还是消息气泡（两者交替）
         self.finish_retry: int = 0
         self._black_clicks: int = 0  # 这次邀约里黑屏过场点了几次
         self._world_rounds: int = 0  # 见面后大世界好感度对话点了几轮
@@ -195,7 +222,11 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
         return result
 
     def _all_texts(self) -> list[tuple[str, Point]]:
-        """读取整屏文字和中心点，用于判定弹窗、状态等全屏提示。"""
+        """读取整屏文字和中心点，用于判定弹窗、状态等全屏提示。
+
+        每次都先重新截图：`last_screenshot` 只在进入节点时刷新，节点里点完再读会拿到旧画面。
+        """
+        self.screenshot()
         ocr_list = self.ctx.ocr_service.get_ocr_result_list(image=self.last_screenshot)
         return [(str(item.data), item.center) for item in ocr_list]
 
@@ -320,6 +351,9 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
 
     # ---------- 联系人卡片表情 ----------
 
+    # 判据固定（用户已定，改前先确认）：橙色=第 4 档=好感已满 → 跳过；没橙（含认不出颜色）
+    # =没满 → 照常邀约。满了的人点邀约不会弹「信赖等满」，所以不能拿弹窗兜底，也不能绕
+    # 去合作者页补查——只看这一处橙色即可。
     def _contact_face_stage(self, screen: object, name: str) -> int | None:
         """读联系人卡片名字右边那个圆形表情的颜色，返回信赖档位 1~4；判不了返回 None。
 
@@ -342,10 +376,13 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
         right_side = [item for item in candidates if int(item.x) >= screen.shape[1] * 0.45]
         anchor = (right_side or candidates)[0]
 
-        y1 = max(0, int(anchor.y) - 40)
-        y2 = min(screen.shape[0], int(anchor.y) + int(anchor.h) + 40)
-        x1 = max(0, int(anchor.x) + int(anchor.w) + 90)
-        x2 = min(screen.shape[1], int(anchor.x) + int(anchor.w) + 260)
+        # 2026-12-10 修：窄带原来从「名字右边 90px」起，正好卡在表情圆点的左边缘上，
+        # 圆点被当成「贴边裁掉一半」直接丢弃 → 每张卡都判成看不清。改成从 +40 起、
+        # 放宽到 +380，上下各留 60，圆点完整落在带内。
+        y1 = max(0, int(anchor.y) - 60)
+        y2 = min(screen.shape[0], int(anchor.y) + int(anchor.h) + 60)
+        x1 = max(0, int(anchor.x) + int(anchor.w) + 40)
+        x2 = min(screen.shape[1], int(anchor.x) + int(anchor.w) + 380)
         if x2 - x1 < 20 or y2 - y1 < 20:
             return None
 
@@ -359,8 +396,9 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
             bx, by, bw, bh, area = stats[i]
             if area < 300 or bw < 15 or bh < 15 or bw > 90 or bh > 90:
                 continue
-            # 贴着窄带边缘的块可能被裁掉了一半，不要
-            if bx <= 1 or by <= 1 or bx + bw >= patch.shape[1] - 1 or by + bh >= patch.shape[0] - 1:
+            # 贴着窄带右/下边缘的块可能被裁掉了一半，不要；左边缘允许贴着
+            # （窄带是从名字右边切出来的，圆点本来就可能紧贴左侧）。
+            if bx + bw >= patch.shape[1] - 1 or by + bh >= patch.shape[0] - 1:
                 continue
             if best is None or area > best[0]:
                 best = (int(area), int(i))
@@ -423,6 +461,15 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
             self.open_retry = 0
             self.phone_gone_rounds = 0
             return self.round_success('手机界面已打开')
+        # 和密友同行一样：人还停在「赴约页」（开始同行 / 赴约对象）时按 Q 唤不出手机，
+        # 先点左上角「退出同行」回到大世界，再按 Q。2026-12-12 夜实测这一页按 Q 会一直等不到界面。
+        if any(self._has_text(texts, word) for word in ('开始同行', '开始邀约同行', '赴约对象')):
+            self.meet_exit_retry += 1
+            if self.meet_exit_retry > self.MEET_EXIT_MAX_ROUNDS:
+                return self.round_fail('连点几次「退出同行」都没离开赴约页，先停下')
+            if self._exit_meet_page():
+                log.info('手机邀约：已退出赴约页，下一轮重开手机')
+            return self.round_wait('先退出赴约页，再开手机', wait=0.8)
         self.ctx.controller.btn_controller.press('q', press_time=0.1)
         self.open_retry += 1
         if self.open_retry >= self.MAX_OPEN_RETRY:
@@ -432,12 +479,12 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
             )
             log.error('手机邀约失败：%s', self.end_reason)
             return self.round_fail(self.end_reason)
-        time.sleep(0.9)
+        time.sleep(self._wait_ratio(0.9))
         return self.round_wait('等待手机界面出现', wait=0.5)
 
-    @node_from(from_name='打开手机')
+    @node_from(from_name='处理过期', status='to_contacts')
     @node_from(from_name='联系人列表', status='face_full')
-    @node_from(from_name='联系人列表', status='face_pending')
+    @node_from(from_name='联系人列表', status='face_unclear')
     @node_from(from_name='邀约后检查', status='back_contacts')
     @node_from(from_name='邀约后检查', status='spent_today')
     @node_from(from_name='信赖等阶已满', status='cancel')
@@ -488,7 +535,7 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
                 self.end_reason = '联系人列表里没有可邀约的人了'
                 return self.round_success('no_more')
             log.info('手机邀约：这一轮联系人列表没读出来，再等一轮（第 %d 次）', self.empty_contact_rounds)
-            time.sleep(0.4)
+            time.sleep(self._wait_ratio(0.4))
             return self.round_wait('联系人列表还没读出来，再等一轮', wait=0.6)
         self.empty_contact_rounds = 0
 
@@ -512,8 +559,23 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
             self.current_contact = name
             log.info('手机邀约：当前角色=%s', name)
             self.ctx.controller.click(pos)
-            time.sleep(0.6)
+            time.sleep(self._wait_ratio(0.6))
             detail_now = self._all_texts()
+            # 用户要求：点完必须确认真的进了详情页。左侧联系人列表本来就有这个名字，
+            # 只认「名字出现」会把「根本没点开」误当成「点开了、只是表情看不清」。
+            if not self.on_contact_detail(detail_now):
+                log.warning('手机邀约：点了「%s」但没进详情页（没看到「邀约」按钮），再点一次', name)
+                self.ctx.controller.click(pos)
+                time.sleep(self._wait_ratio(0.8))
+                detail_now = self._all_texts()
+                if not self.on_contact_detail(detail_now):
+                    shot = self.save_stage_screenshot(f'未进详情页_{name}')
+                    log.error('手机邀约：点了「%s」两次都没进详情页%s',
+                              name, f'；截图：{shot}' if shot else '')
+                    return self._fail(
+                        f'点了「{name}」两次都没打开详情页（没看到「邀约」按钮）'
+                        + (f'；截图：{shot}' if shot else '')
+                    )
             if not self.opened_contact_matches(name, detail_now):
                 log.warning(
                     '手机邀约：点了「%s」，但打开的不是这个人（画面里找不到这个名字），退回列表重找',
@@ -525,7 +587,7 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
                     return self._fail(
                         f'点了「{name}」但打开的是别人，也退不回联系人列表；请确认左上角返回箭头还能点'
                     )
-                time.sleep(0.6)
+                time.sleep(self._wait_ratio(0.6))
                 return self.round_wait('手机邀约：点到了别人，退回联系人列表重找', wait=0.5)
             # 「橙色表情先判」：看清了就直接定（橙=第 4 档=满，其它档=没满，照常邀约）；
             # 看不清才去合作者页看 4 个表情、再看信赖奖励（那一趟由 app 调查满流程完成）。
@@ -539,14 +601,19 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
                     return self.round_success('face_full')
                 elif stage is not None:
                     log.info('手机邀约：%s 的卡片表情是第 %d 档（没满），照常邀约', name, stage)
-                else:
+                elif stage is None:
+                    # 用户口径（2026-12-09）：看得清就按橙色定（橙=满跳过，其它档=没满照约）；
+                    # 实在看不清才去合作者页补查这几人，当轮先不点、也不浪费一次邀约。
+                    # 补查没满的，app 会回头补邀一轮（only_agents）。
+                    shot = self.save_stage_screenshot(f'表情看不清_{name}')
+                    log.info('手机邀约：%s 的详情页上没找到表情圆点%s',
+                             name, f'；截图：{shot}' if shot else '')
+                    self.pending_agents.add(self._norm_name(name))
                     log.info(
-                        '手机邀约：%s 的卡片表情看不清，先去合作者页看 4 个表情，'
-                        '还看不清再看信赖奖励', name,
+                        '手机邀约：%s 的卡片橙色表情看不清，记下来留到合作者页补查，这一轮先不点',
+                        name,
                     )
-                    self.pending_agents.add(name)
-                    self._ensure_contacts_tab()
-                    return self.round_success('face_pending')
+                    return self.round_success('face_unclear')
             # 「联络中 / 忙碌」= 今天已经约过（游戏不让再约），上面已按状态跳过，不点、也不计数。
             # 走到这里的人才是真要发邀请：点一下「邀约」按钮才算一次尝试（点进去没约成也算）。
             self.ctx.controller.click(self._area_center(AREA_INVITE_BUTTON))
@@ -570,14 +637,51 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
         self.contact_scroll_count += 1
         log.info('手机邀约：这一屏没有可邀约的人了，往下滑一段（第 %d 次）', self.contact_scroll_count)
         self.ctx.controller.scroll(3, Point(390, 760))
-        time.sleep(0.6)
+        time.sleep(self._wait_ratio(0.6))
         return self.round_wait('往下滑一屏找更多联系人', wait=0.6)
+
+    @node_from(from_name='打开手机')
+    @node_from(from_name='邀约对话', status='expired_done')
+    @operation_node(name='处理过期')
+    def phone_expired(self) -> OperationRoundResult:
+        """过期邀约在「私聊」页：切过去，找到带红倒三角的会话点开回复，不点「邀约」。
+
+        用户 2026-12-12 口径：红三角只出现在中间「私聊」的会话列表里（左边电话簿没有）；
+        点那条会话就直接进聊天，回复照规则表选（没命中走「未知选项=第一个」）。
+        处理过期不算今天的邀约次数，清完再回电话簿约今天的。
+        """
+        time.sleep(self._wait_ratio(0.4))
+        if not self._switch_chat_page():
+            return self.round_wait('切到「私聊」页签，等会话列表出来', wait=0.8)
+        row_y = self._expired_triangle_y()
+        if row_y is None:
+            self.in_expired_chat = False
+            if self._ensure_contacts_tab():
+                log.info('手机邀约：私聊里没有待回复的过期邀约，回电话簿约今天的')
+                return self.round_success('to_contacts')
+            return self.round_wait('切回「电话簿」页签，等列表出来', wait=0.6)
+        self.in_expired_chat = True
+        self.ctx.controller.click(Point(self.EXPIRE_ROW_CLICK_X, int(row_y)))
+        time.sleep(self._wait_ratio(0.8))
+        if self._chat_page_open():
+            self.current_contact = ''  # 过期对话从画面里认角色名，不沿用上一个人
+            log.info('手机邀约：点开了带红三角的会话（y=%d），按规则回复', int(row_y))
+            return self.round_success('dialogue')
+        if self.invite_retry < self.INVITE_RETRY_MAX:
+            self.invite_retry += 1
+            self.ctx.controller.click(Point(self.EXPIRE_ROW_CLICK_X, int(row_y)))
+            log.warning('手机邀约：点了带红三角的会话没进聊天，再点一次（第 %d 次）', self.invite_retry)
+            return self.round_wait('再点一次那条会话', wait=0.8)
+        shot = self.save_stage_screenshot('过期邀约点不开')
+        self.end_reason = '点了带红三角的私聊会话，一直没进聊天页'
+        log.error('手机邀约失败：%s%s', self.end_reason, f'；截图：{shot}' if shot else '')
+        return self._fail(self.end_reason)
 
     @node_from(from_name='联系人列表', status='invite_clicked')
     @operation_node(name='邀约后检查')
     def phone_check_popup(self) -> OperationRoundResult:
         """点邀约后判定：次数用完 / 信赖面板 / 进入对话。"""
-        time.sleep(0.6)
+        time.sleep(self._wait_ratio(0.6))
         detail = self._all_texts()
         # 「今天已与代理人共度美好时光」= 这个角色今天已经陪过了
         # （今天三次邀约用完、再去点别人时也会弹这一屏）。
@@ -600,6 +704,20 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
             self._click_text(detail, self.TEXT_CANCEL)
             self.skip_full_trust += 1
             return self.round_success('back_contacts')
+        if not self._chat_page_open():
+            # 点了「邀约」但还停在联系人详情页：按钮可能没生效，补点一次再判。
+            if self.invite_retry < self.INVITE_RETRY_MAX:
+                self.invite_retry += 1
+                self.ctx.controller.click(self._area_center(AREA_INVITE_BUTTON))
+                log.warning(
+                    '手机邀约：点了「邀约」还没进聊天页，画面还停在联系人详情页，再点一次（第 %d 次）',
+                    self.invite_retry,
+                )
+                return self.round_wait('再点一次「邀约」', wait=0.8)
+            self.end_reason = '连点「邀约」都没进聊天页，画面一直停在联系人详情页'
+            log.error('手机邀约失败：%s', self.end_reason)
+            return self._fail(self.end_reason)
+        self.invite_retry = 0
         return self.round_success('dialogue')
 
     @node_from(from_name='邀约后检查', status='full_rank')
@@ -617,17 +735,19 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
         return self.round_success('cancel')
 
     @node_from(from_name='邀约后检查', status='dialogue')
+    @node_from(from_name='处理过期', status='dialogue')
     @node_from(from_name='信赖等阶已满', status='continue')
     @node_from(from_name='邀约对话', status='option_clicked')
     @node_from(from_name='邀约对话', status='chat_advanced')
     @operation_node(name='邀约对话')
     def phone_dialogue(self) -> OperationRoundResult:
-        """点白色选项条；没有选项就点最下方那条消息，快速把对话推下去。
+        """点 REPLY 面板里的选项；没有选项就点最新消息/空白处，把对话推下去。
 
-        做法照「委托助手」（commission_assistant_app.py 的 check_knock_knock /
-        _click_dialog_options）：选项只认白底的那些字，聊天面板标题、REPLY 标签不点；
+        判据与好感度对话统一（用户 2026-12-12 定的，面板两边一样）：只认 REPLY 标签
+        下面那几条白底长条，聊天气泡（含玩家自己发出去的那条）都不算选项。
         点完 0.5 秒内照原位置再点一次（游戏按钮点完会变透明，OCR 会瞬间读不到）；
-        没有选项时点对话框里最下方那条文字，0.3 秒一次，连点能把对话加速推下去；
+        选项连着几轮点不掉就先跳过、换一个点，只剩它一个时改成推进对话，再不行就停下报错；
+        没有选项时点最新一条消息、点空白处，两者交替，0.9 秒一次；
         最下方出现「以上为最新」说明聊到底了，关掉手机回联系人列表。
         """
         # 邀约对话里夹剧情时，先按剧情模式处理，别把剧情选项当好感度选项点。
@@ -641,10 +761,33 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
             return self.round_fail(self.end_reason)
 
         detail = self._all_texts()
+        # 过期邀约那种私聊：回复完游戏可能直接把聊天关掉、回到私聊列表。
+        # 连续两轮看不到聊天页就回「处理过期」重新扫红倒三角，别在这里对着列表乱点。
+        if self.in_expired_chat and not self._chat_page_open():
+            self._expired_closed += 1
+            if self._expired_closed >= 2:
+                self.in_expired_chat = False
+                self._expired_closed = 0
+                log.info('手机邀约：过期邀约那一段聊天已经关了，回私聊列表看还有没有别的')
+                return self.round_success('expired_done')
+        else:
+            self._expired_closed = 0
         if self._has_text(detail, self.TEXT_START_COMPANION) or self._has_text(detail, self.TEXT_JOIN_SCHEDULE):
             self.dialogue_rounds = 0
             self._reset_dialog_click()
             return self.round_success('end_screen')
+
+        if self._has_text(detail, '的印象') and not self._chat_page_open():
+            # 停在联系人详情页（点「邀约」没生效）：这页点空白处不会推进，只会空转。
+            if self.invite_retry < self.INVITE_RETRY_MAX:
+                self.invite_retry += 1
+                self.ctx.controller.click(self._area_center(AREA_INVITE_BUTTON))
+                log.warning('手机邀约：对话页没打开，还停在联系人详情页，再点一次「邀约」（第 %d 次）',
+                            self.invite_retry)
+                return self.round_wait('再点一次「邀约」', wait=0.8)
+            self.end_reason = '邀约对话里一直停在联系人详情页，连点「邀约」也没进聊天页'
+            log.error('手机邀约失败：%s', self.end_reason)
+            return self._fail(self.end_reason)
 
         # 点击保护：刚点过的 0.5 秒内，选项可能已经变透明、OCR 读不到，照原位置再点一下。
         now = time.time()
@@ -654,15 +797,40 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
 
         options = self._read_dialogue_options()
         if options:
-            texts = [text for text, _ in options]
-            if texts == self._same_option_text:
+            norm_texts = [self._norm_name(text) for text, _ in options]
+            if norm_texts == self._same_option_text:
                 self._same_option_rounds += 1
             else:
-                self._same_option_text = texts
+                self._same_option_text = norm_texts
                 self._same_option_rounds = 1
+                self._stuck_rounds = 0
             if self._same_option_rounds > self.SAME_OPTION_MAX_ROUNDS:
-                log.warning('手机邀约：选项「%s」连着 %d 轮都没点掉，改成点最下方那条',
-                            '、'.join(texts), self._same_option_rounds)
+                # 照委托助手：点不掉的选项先跳过、换一个点；没得换（只剩它一个）才推进对话。
+                fresh = [
+                    (text, pos) for text, pos in options
+                    if self._norm_name(text) != self._last_option_text
+                ]
+                if fresh:
+                    self._stuck_rounds += 1
+                    if self._stuck_rounds > self.STUCK_MAX_ROUNDS:
+                        self.end_reason = (
+                            f'选项「{"、".join(text for text, _ in options)}」连着 '
+                            f'{self._same_option_rounds} 轮点不掉，换一个也没反应，停下报错'
+                        )
+                        log.error('手机邀约失败：%s', self.end_reason)
+                        return self.round_fail(self.end_reason)
+                    log.warning('手机邀约：选项「%s」连着 %d 轮都没点掉，换「%s」点',
+                                '、'.join(text for text, _ in options), self._same_option_rounds,
+                                fresh[0][0])
+                    return self._click_option(fresh[0], now)
+                self._stuck_rounds += 1
+                if self._stuck_rounds > self.STUCK_MAX_ROUNDS:
+                    self.end_reason = (
+                        f'选项「{options[0][0]}」连着 {self._stuck_rounds} 轮点不掉，停下报错'
+                    )
+                    log.error('手机邀约失败：%s', self.end_reason)
+                    return self.round_fail(self.end_reason)
+                log.warning('手机邀约：选项「%s」点不掉，改成点最下方那条推进对话', options[0][0])
             else:
                 option_items = [
                     OptionItem(text=text, click_pos=pos, confidence=1.0) for text, pos in options
@@ -678,12 +846,7 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
                 )
                 if index < 0 or index >= len(option_items):
                     index = 0
-                chosen = option_items[index]
-                self._chosen_pos = chosen.click_pos
-                self._chosen_at = now
-                self.click_dialog_point(chosen.click_pos)
-                log.info('手机邀约：点选项「%s」（第 %d 轮）', chosen.text, self.dialogue_rounds)
-                return self.round_success('option_clicked')
+                return self._click_option(options[index], now)
 
         # 黑屏过场（包括黑底白字「和某某在某地见面了」那种）：点一下让它继续，
         # 不点会一直停在黑屏上、读不到选项也读不到下方文字，最后白白等到超时。
@@ -692,25 +855,50 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
             return self.round_success('chat_advanced')
 
         bottom = self.read_chat_bottom_text(AREA_DIALOGUE_TEXT)
-        if bottom is None:
-            return self.round_wait('等待对话选项或结束界面', wait=self.DIALOG_ADVANCE_WAIT)
+        if bottom is not None:
+            bottom_text = bottom[0]
+            if '以上为最新' in bottom_text:
+                # 用户 2026-12-12 定的：不再「约完一个马上跑去见面」，因为程序判断不了对方聊没聊完。
+                # 聊到底就回联系人列表接着约下一个；整轮约完由 app 统一切到好感度对话。
+                log.info('手机邀约：对话到底了（最下方是「以上为最新」），回联系人列表接着约下一个')
+                self._reset_dialog_click()
+                self.dialogue_rounds = 0  # 这个人的对话结束了，别把轮数带到下一个人身上
+                self.back_to_contacts()
+                if self.in_expired_chat:
+                    self.in_expired_chat = False
+                    log.info('手机邀约：过期邀约这段对话回复完了')
+                    return self.round_success('expired_done')
+                return self.round_success('chat_done')
+            if '密友同行' in bottom_text:
+                # 这是密友同行入口，不是本次邀约的对话，别乱点。
+                return self.round_wait('最下方是密友同行入口，等画面变化', wait=1.0)
 
-        bottom_text, bottom_pos = bottom
-        if '以上为最新' in bottom_text:
-            log.info('手机邀约：对话到底了（最下方是「以上为最新」），回「联系人」列表接着挑下一个')
-            self._reset_dialog_click()
-            self.dialogue_rounds = 0  # 这个人的对话结束了，别把轮数带到下一个人身上
-            self.back_to_contacts()
-            return self.round_success('chat_done')
-        if '密友同行' in bottom_text:
-            # 这是密友同行入口，不是本次邀约的对话，别乱点。
-            return self.round_wait('最下方是密友同行入口，等画面变化', wait=1.0)
+        # 没有可点的选项：点最新一条消息 / 点空白处，轮流把对话推下去
+        # （用户 2026-12-12 要求，和好感度对话同一套；0.9 秒内只点一次，避免把话跳掉）。
+        if now - self._chat_click_at >= 0.9:
+            latest = read_phone_latest_message(self.last_screenshot)
+            if latest is not None and not self._chat_blank_toggle:
+                self._chat_click_at = now
+                self._chat_blank_toggle = True
+                self.click_dialog_point(latest)
+                log.info('手机邀约：没有选项，点最新一条消息让对话继续')
+                return self.round_success('chat_advanced')
+            self._chat_click_at = now
+            self._chat_blank_toggle = False
+            self.click_dialog_point(PHONE_BLANK_POINT)
+            log.info('手机邀约：没有选项，点一下空白处加速对话')
+            return self.round_success('chat_advanced')
+        return self.round_wait('刚点过，等对话往下走', wait=self.DIALOG_ADVANCE_WAIT)
 
-        self._chosen_pos = bottom_pos
+    def _click_option(self, chosen: tuple[str, Point], now: float) -> OperationRoundResult:
+        """点一个选项，并记住它，供下一轮判断「点不掉就换一个」。"""
+        text, pos = chosen
+        self._chosen_pos = pos
         self._chosen_at = now
-        self.click_dialog_point(bottom_pos)
-        log.info('手机邀约：没有选项，点最下方「%s」让对话继续', bottom_text)
-        return self.round_success('chat_advanced')
+        self._last_option_text = self._norm_name(text)
+        self.click_dialog_point(pos)
+        log.info('手机邀约：点选项「%s」（第 %d 轮）', text, self.dialogue_rounds)
+        return self.round_success('option_clicked')
 
     def _reset_dialog_click(self) -> None:
         """清掉对话点击的临时状态（进下一轮对话、收工时用）。"""
@@ -718,14 +906,74 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
         self._chosen_at = 0.0
         self._same_option_text = None
         self._same_option_rounds = 0
+        self._last_option_text = ''
+        self._stuck_rounds = 0
+
+    def _switch_chat_page(self) -> bool:
+        """切到中间「私聊」页签；已经在私聊页就直接返回 True。"""
+        if self._has_text(self._all_texts(), self.TEXT_CHAT_PAGE):
+            return True
+        x1, y1, x2, y2 = self.AREA_CHAT_TAB
+        self.ctx.controller.click(Point((x1 + x2) // 2, (y1 + y2) // 2))
+        time.sleep(self._wait_ratio(0.8))
+        return self._has_text(self._all_texts(), self.TEXT_CHAT_PAGE)
+
+    def _expired_triangle_y(self) -> int | None:
+        """私聊列表里最上面一条带红倒三角的会话，返回那一行的 y；没有就 None。
+
+        只看红色像素、不看字（用户 2026-12-12 定的判据）：红三角挂在会话行右边缘。
+        """
+        image = self.screenshot()
+        x1, x2 = self.EXPIRE_STRIP_X
+        y1, y2 = self.EXPIRE_STRIP_Y
+        patch = image[y1:y2, x1:x2]
+        if patch.size == 0:
+            return None
+        hsv = cv2.cvtColor(patch, cv2.COLOR_RGB2HSV)
+        hue = hsv[:, :, 0]
+        red = (
+            (hsv[:, :, 1] >= self.EXPIRE_DOT_S_MIN)
+            & (hsv[:, :, 2] >= self.EXPIRE_DOT_V_MIN)
+            & ((hue <= self.EXPIRE_DOT_HUE_LOW) | (hue >= self.EXPIRE_DOT_HUE_HIGH))
+        )
+        rows = [i for i, count in enumerate(red.sum(axis=1)) if count >= self.EXPIRE_DOT_ROW_MIN]
+        if not rows:
+            return None
+        start = rows[0]
+        end = start
+        for row in rows[1:]:
+            if row - end <= 3:
+                end = row
+            else:
+                break
+        return y1 + (start + end) // 2
+
+    def _chat_page_open(self) -> bool:
+        """当前这一帧是不是「聊天页」：有 REPLY 面板里的选项，或有白底消息气泡。
+
+        联系人详情页上也有「对××的印象」「剩余邀约」，不能拿这些字当聊天页证据；
+        点了「邀约」没生效时画面会一直停在详情页，只能靠聊天页独有的元素区分。
+        """
+        image = self.last_screenshot
+        if image is None:
+            image = self.screenshot()
+        if read_phone_reply_options(self.ctx, image):
+            return True
+        return read_phone_latest_message(image) is not None
 
     def _read_dialogue_options(self) -> list[tuple[str, Point]]:
-        """读取手机邀约对话的白色选项条，按屏幕从上到下排序。
+        """读取手机聊天 REPLY 面板里的选项，按屏幕从上到下排序。
 
-        只认白底的选项条：聊天面板标题（波可娜）、蓝色 REPLY 框里的白字都会被排除，
-        否则按 y 排序会把标题当成第一个选项，点了等于没点。
+        用户 2026-12-12 定的判据（手机邀约和好感度对话统一）：只有 REPLY 标签
+        下面那几条白底长条是选项；聊天气泡（包括玩家自己发出去的那条）都不算。
         """
-        return self.read_dialogue_options(AREA_DIALOGUE_OPTIONS, exclude=(self.current_contact,))
+        image = self.last_screenshot
+        if image is None:
+            return []
+        pills = read_phone_reply_options(self.ctx, image)
+        return [(pill.text, pill.click_pos) for pill in pills]
+
+    
 
     def _world_after_invite_round(self) -> OperationRoundResult | None:
         """点完「发起邀约同行」、人已经离开手机时的这一轮：处理黑屏过场、地图加载、见面对话。
@@ -893,7 +1141,7 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
         slot = ''
         for name, pos in candidates[: self.MAX_SLOT_TRIES]:
             self.ctx.controller.click(pos)
-            time.sleep(0.4)  # 等按钮从灰变亮
+            time.sleep(self._wait_ratio(0.4))  # 等按钮从灰变亮
             lit = self._schedule_lit(self.screenshot())
             usable = lit >= self.SCHEDULE_LIT_MEAN_V_MIN
             log.info('手机邀约：点了时段「%s」，「加入日程」亮度 %.1f（%s）',
@@ -922,12 +1170,12 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
         )
         # 用户要求：加入日程后按钮会变成「查看日程」，看到它就别再按 Q 来回关开手机，
         # 直接点左下角的「联系人」页签回到列表，接着约下一个（列表没出来才退到关手机重开）。
-        time.sleep(0.6)
+        time.sleep(self._wait_ratio(0.6))
         after = self._all_texts()
         if self._has_text(after, self.TEXT_VIEW_SCHEDULE):
             log.info('手机邀约：看到「查看日程」，这次已经记上了，点「联系人」页签回列表')
             if self._ensure_contacts_tab():
-                time.sleep(0.6)
+                time.sleep(self._wait_ratio(0.6))
                 if self._has_text(self._all_texts(), '全部联系人'):
                     log.info('手机邀约：已回到联系人列表，接着约下一个')
                 else:
@@ -1036,6 +1284,7 @@ class PhoneInviteOperation(StoryModeMixin, PhoneContactMixin, ZOperation):
     def _reset_one_invite(self) -> None:
         """把「这一次邀约」相关的状态全部清零，换下一个联系人时不会带着上一个人的痕迹。"""
         self.in_meet_line = False
+        self.invite_retry = 0
         self.meet_wait_rounds = 0
         self.finish_retry = 0
         self.dialogue_rounds = 0

@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import time
+from difflib import SequenceMatcher
 from typing import TYPE_CHECKING
 
 from one_dragon.base.geometry.point import Point
@@ -61,13 +62,119 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
 
     MAX_OPEN_RETRY = 20  # 按 Q 后最多等多少轮手机界面
     MAX_STEP_RETRY = 20  # 单个步骤找不到目标时最多等多少轮
+    MEET_EXIT_MAX_ROUNDS = 4  # 卡在赴约页连点几次「退出同行」还退不出去就报错
     START_BUTTON_WAIT_ROUNDS = 12  # 「赴约对象」页等「开始同行」按钮画出来，最多等这么多轮（约 7 秒）
-    MAX_AREA_TRIES = 10  # 「选择同行区域」页最多试几次出发（点卡+点出发算一次）
-    NO_COMPANION_ROUNDS = 6  # 等「赴约对象」时连续这么多轮还停在详情页（约 3 秒），才算这个人没有同行按钮
+    MAX_AREA_TRIES = 4  # 「选择同行区域」页最多试几次出发（点卡+点出发算一次）；每轮最多等 3.5 秒
+    NO_COMPANION_ROUNDS = 3  # 点完「密友同行」连续这么多轮还停在详情页（约 1.5 秒），就判这个人没有同行按钮
+    # 点了「密友同行」之后页面要切到「赴约对象」页，一般 1~2 秒；等 6 轮（约 3 秒）还进不去就停下报错，
+    # 不要像以前那样一直干等到 20 轮（用户实测会被卡在那里等到人手动结束）。
+    AT_APPOINTEE_WAIT_ROUNDS = 6
+    # 点开联系人后，详情页要「的印象」才算真打开：最多再等 3 次（约 1.8 秒）；还没进就补点一次。
+    DETAIL_WAIT_EXTRA_ROUNDS = 3
+    # 详情页按钮画得比文字慢：判「没有密友同行按钮」之前，最多再等 3 次（约 2 秒）确认。
+    NO_BUTTON_WAIT_ROUNDS = 3
     MAX_DIALOGUE_ROUNDS = 40  # 单次同行对话最多点多少轮
     MAX_WALK_WAIT_ROUNDS = 180  # 已经在同行里、等你走过去，最多等多少轮（约 3 分钟），超了就报错停下
     HINT_REPEAT = 20.0  # 屏幕提示每隔多久重新亮一下
     MAX_CONTACT_SCROLL = 8  # 联系人列表最多往下滑几次
+    ENTER_DETAIL_RETRY = 3  # 点完联系人后没进他的详情页，最多再补点几次
+    # 联系人列表在左边（x 大约 130~660），右侧资料卡从 700 往右；名字只有出现在右边才算「进了他的页」。
+    DETAIL_PANEL_X_MIN = 700
+
+    def _brief(self, texts: list[tuple[str, Point]], limit: int = 10) -> str:
+        """把这一屏读到的文字压成一行，写进日志当证据（免得日志只有结论、看不到它看到了什么）。"""
+        words = [str(text).strip() for text, _pos in texts if str(text).strip()]
+        if len(words) > limit:
+            words = words[:limit] + [f'…共 {len(words)} 条']
+        return ' / '.join(words) if words else '（什么都没读到）'
+
+    def _wait_ratio(self, default_seconds: float) -> float:
+        """把写死的等待秒数按设置里的「检查间隔」缩放后再睡。
+
+        检查间隔 = 多久看一次画面（默认 0.5 秒）。以 0.5 为基准缩放：
+        调小整体变快、调大整体变慢；只允许 0.3~3 倍，避免极端设置下点太快或慢到卡住。
+        """
+        try:
+            interval = float(self.config.phone_check_interval)
+        except Exception:
+            interval = 0.5
+        ratio = max(0.3, min(interval / 0.5, 3.0))
+        return default_seconds * ratio
+
+    def _name_seen(self, texts: list[tuple[str, Point]], name: str, min_x: int = 0) -> bool:
+        """这一屏的文字里有没有这个人的名字（允许 OCR 多认/少认一两个字）。
+
+        min_x 用来只看右半边：左侧联系人列表里本来就有名字，拿它当「已进详情页」会错判，
+        必须看到右侧资料卡上的名字才算数。
+        """
+        target = self._norm_name(name)
+        if not target:
+            return False
+        for text, pos in texts:
+            if pos.x < min_x:
+                continue
+            got = self._norm_name(str(text))
+            if not got:
+                continue
+            if target in got or got in target:
+                return True
+            if SequenceMatcher(None, target, got).ratio() >= 0.7:
+                return True
+        return False
+
+    def _entered_detail(self, texts: list[tuple[str, Point]], name: str) -> bool:
+        """点完联系人后，判断是不是真进了「这个人」的详情页。
+
+        只看名字不够、只看"画面上有名字"更不够：名字在左边列表里一直有。
+        必须同时满足「右侧资料卡上出现他的名字」和「右侧资料卡出现『印象』那行」。
+        """
+        if self._has_text(texts, self.TEXT_COMPANION_BUTTON):
+            return True
+        return self._name_seen(texts, name, min_x=self.DETAIL_PANEL_X_MIN) and self._has_text(
+            texts, self.TEXT_CONTACT_DETAIL
+        )
+
+    def _close_detail_card(self) -> bool:
+        """右侧资料卡开着时，左边联系人列表点不动，所以点人之前先把它关掉、回到纯列表。
+
+        判断「资料卡还开着」用「印象」那行：只有右侧资料卡上才有，回到纯列表它就不见了。
+        """
+        texts = self._all_texts()
+        if not self._has_text(texts, self.TEXT_CONTACT_DETAIL):
+            return True
+        area = self.ctx.screen_loader.get_area(self.SCREEN_NAME, self.AREA_TAB_CONTACTS)
+        for attempt in (1, 2):
+            log.info('密友同行：右侧还开着联系人资料卡，先点「电话簿」页签回列表（第 %d 次）', attempt)
+            if area is not None:
+                self.ctx.controller.click(area.center)
+            else:
+                point = self._find_phone_back_button(self.screenshot())
+                if point is None:
+                    log.warning('密友同行：没有「%s」区域也没找到返回箭头，资料卡关不掉', self.AREA_TAB_CONTACTS)
+                    return False
+                self.ctx.controller.click(point)
+            time.sleep(self._wait_ratio(0.8))
+            texts = self._all_texts()
+            if not self._has_text(texts, self.TEXT_CONTACT_DETAIL):
+                log.info('密友同行：资料卡已关，回到纯联系人列表')
+                return True
+        log.warning('密友同行：资料卡还是没关掉（这一屏读到：%s）', self._brief(texts))
+        return False
+
+    def _locate_contact(self, name: str, fallback: Point) -> Point:
+        """点之前重新读一遍联系人列表，按最新的行位置去点。
+
+        一轮里会连点好几个人，中间开过详情页又退回列表，列表可能有轻微位移；
+        沿用开局时记下的位置就可能点到别人的行或空白，点完画面一点没变。
+        """
+        try:
+            target = self._norm_name(name)
+            for got, pos in self._contact_rows():
+                if self._norm_name(got) == target:
+                    return pos
+        except Exception:
+            log.warning('密友同行：重新读联系人列表失败，沿用原位置', exc_info=True)
+        return fallback
 
     def __init__(
         self,
@@ -102,6 +209,7 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
         self.phone_gone_rounds: int = 0  # 连续几轮看不到手机界面（要连续两轮才重开手机）
         self.step_retry: int = 0
         self.start_retry: int = 0  # 「赴约对象」页等「开始同行」按钮画出来的轮数
+        self.meet_exit_retry: int = 0  # 连续几轮卡在赴约页（超过上限就报错）
         self.dialogue_rounds: int = 0
         self._black_clicks: int = 0  # 黑屏过场点了几次（只用于日志）
         self.walk_wait_rounds: int = 0  # 已经在同行里、等你走过去的等待轮数（超过上限就报错，别无限等）
@@ -158,7 +266,12 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
     # ---------- OCR 辅助 ----------
 
     def _all_texts(self) -> list[tuple[str, Point]]:
-        """读取整屏文字和中心点，用于判定画面和点击按钮。"""
+        """读取整屏文字和中心点，用于判定画面和点击按钮。
+
+        每次先重新截图：`last_screenshot` 只在进入节点时刷新，节点里点完人再读，
+        读到的还是点之前那一帧（右侧资料卡还停在上一个人），判据就会把别人的页面当成目标人物。
+        """
+        self.screenshot()
         ocr_list = self.ctx.ocr_service.get_ocr_result_list(image=self.last_screenshot)
         return [(str(item.data), item.center) for item in ocr_list]
 
@@ -220,7 +333,7 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
             # 然后回电话簿接着找下一个人；**绝不连点、绝不按 Esc** —— 连点或反复 Esc 会一路退到游戏主页。
             if self._leave_contact_detail():
                 self.leave_retry = 0
-                time.sleep(0.6)
+                time.sleep(self._wait_ratio(0.6))
                 return self.round_wait('已回到联系人列表，接着找下一个人', wait=0.6)
             self.leave_retry += 1
             if self.leave_retry > 3:
@@ -268,6 +381,21 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
             (str(item.data), item.center)
             for item in (self.ctx.ocr_service.get_ocr_result_list(image=screen) or [])
         ]
+        # 刚做完同行时，游戏会把人送回「赴约页」（大世界那种：右下「开始同行」+ 左上「密友同行」）。
+        # 这一页按 Q 是唤不出手机的，得先点左上角「退出」回到大世界，再按 Q。
+        # 2026-12-12 23:19 的实测：这一页连等 6 轮手机界面，什么也没发生。
+        if not self._phone_open_now(texts) and (
+            self._has_text(texts, self.TEXT_APPOINTEE)
+            or any('开始同行' in text for text, _pos in texts)
+        ):
+            self.meet_exit_retry += 1
+            if self.meet_exit_retry > self.MEET_EXIT_MAX_ROUNDS:
+                return self.round_fail('连点几次「退出同行」都没离开赴约页，先停下')
+            if self._exit_meet_page():
+                log.info('密友同行：已退出赴约页，这就不按 Q 了，下一轮重开手机')
+            else:
+                log.info('密友同行：还停在赴约页，下一轮再点一次「退出同行」（不连点）')
+            return self.round_wait('先退出赴约页，再开手机', wait=0.8)
         if self._phone_open_now(texts):
             self.open_retry = 0
             self.phone_gone_rounds = 0
@@ -279,7 +407,7 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
                 f'按 Q {self.open_retry} 次仍未出现 knock knock 界面；'
                 '请确认已传送到录像店-房间且游戏窗口在前台'
             )
-        time.sleep(0.9)
+        time.sleep(self._wait_ratio(0.9))
         return self.round_wait('等待手机界面出现', wait=0.5)
 
     @node_from(from_name='打开手机')
@@ -295,11 +423,14 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
         """
         # 手机可能停在中间那个人头（聊天）页签：先点回最左边的「电话簿」再读人名。
         if not self._on_contacts_page():
-            if self._ensure_contacts_tab():
-                return self.round_wait('切回「电话簿」页签，等界面出来', wait=0.6)
-            # 刚结束上一个人的同行时，手机会停在那个人的详情页：先退回列表，别当成手机没了。
-            if self._phone_open_now() and self._leave_contact_detail():
-                return self.round_wait('从联系人详情页退回「电话簿」列表', wait=0.6)
+            if not self._ensure_contacts_tab():
+                # 刚结束上一个人的同行时，手机会停在那个人的详情页：先退回列表，别当成手机没了。
+                if self._phone_open_now() and self._leave_contact_detail():
+                    log.info('密友同行：已从联系人详情页退回「电话簿」')
+                else:
+                    return self.round_wait('还没回到「电话簿」，再等一轮', wait=0.4)
+            # 页签已经切过来了，这一轮直接往下读人名：
+            # 原来切完还要多等一整轮（每轮两次整屏识别，约 4~6 秒），用户实测「点完电话簿一直在等」。
 
         rows = self._contact_rows()
         if not rows:
@@ -358,28 +489,53 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
             self.meet_pairs = []
             self._hide_meet_hint()
             log.info('密友同行：点开联系人「%s」，看有没有同行按钮', name)
-            self.ctx.controller.click(pos)
-            time.sleep(0.6)
+            # 不在这儿去关右边那张资料卡：点左边名单里的名字本来就能进下一个人的页面，
+            # 关卡片要整屏认两次字、再点两次页签（实测 4~5 秒），纯属白等。
+            # 真点不开时，下面的补点循环里才会去关卡片。
+            click_pos = self._locate_contact(name, pos)
+            log.info('密友同行：点「%s」的位置=%s', name, click_pos)
+            self.ctx.controller.click(click_pos)
+            time.sleep(self._wait_ratio(0.6))
             after = self._all_texts()
-            if not self.opened_contact_matches(name, after):
-                log.warning(
-                    '密友同行：点了「%s」，但打开的不是这个人（画面里找不到这个名字），退回列表重找',
-                    name,
-                )
-                self.processed_contacts.discard(name)
-                self.tried_contacts = max(0, self.tried_contacts - 1)
-                if not self._leave_contact_detail():
-                    return self._fail(
-                        f'点了「{name}」但打开的是别人，也退不回联系人列表；请确认左上角返回箭头还能点'
-                    )
-                time.sleep(0.6)
-                return self.round_wait('点到了别人，退回联系人列表重找', wait=0.5)
             if self.dismiss_spent_today(after):
                 log.info('密友同行：%s 今天已经陪过了，退回列表换下一个', name)
                 return self.round_wait('换下一个联系人', wait=0.4)
+            # 点完先认人：没进他的详情页就换个落点补点；几次都进不去就停下报错，
+            # 绝不拿别人的页面当证据判「这个人没有同行按钮」（凯撒就是这样被误判的）。
+            for attempt in range(self.ENTER_DETAIL_RETRY):
+                if self._entered_detail(after, name):
+                    break
+                self._close_detail_card()
+                click_pos = self._locate_contact(name, pos)
+                # 名字那一块可能不是可点区域：往头像方向挪一点，再往名字右边挪一点，轮流试。
+                offset = -80 if attempt % 2 == 0 else 40
+                click_pos = Point(max(0, click_pos.x + offset), click_pos.y)
+                log.info('密友同行：点「%s」后画面没变，换个位置再点（第 %d 次，位置=%s）',
+                         name, attempt + 1, click_pos)
+                self.ctx.controller.click(click_pos)
+                time.sleep(self._wait_ratio(0.9))
+                after = self._all_texts()
+            if not self._entered_detail(after, name):
+                shot = self.save_stage_screenshot(f'没点开_{name}')
+                log.warning(
+                    '密友同行：点了「%s」%d 次都没进他的详情页（这一屏读到：%s；截图：%s）',
+                    name, self.ENTER_DETAIL_RETRY + 1, self._brief(after), shot,
+                )
+                return self._fail(
+                    f'点了「{name}」{self.ENTER_DETAIL_RETRY + 1} 次都没打开他的详情页（每次点完画面都没变）'
+                )
             if not self._has_text(after, self.TEXT_COMPANION_BUTTON):
-                # 没有同行按钮：退回列表，交给下一轮继续找下一个，不再在这里停下。
-                log.info('密友同行：%s 没有「密友同行」按钮（可能好感度不足），退回列表换下一个', name)
+                # 详情页的按钮比文字画得慢，别拿第一帧就判「这个人没有」：最多再等 3 次（约 2 秒）。
+                for _ in range(self.NO_BUTTON_WAIT_ROUNDS):
+                    time.sleep(self._wait_ratio(0.7))
+                    after = self._all_texts()
+                    if self._has_text(after, self.TEXT_COMPANION_BUTTON):
+                        break
+            if not self._has_text(after, self.TEXT_COMPANION_BUTTON):
+                # 确认没有同行按钮：留一张现场图，之后能直接看出是「真没有」还是「没点开」。
+                shot = self.save_stage_screenshot(f'无同行按钮_{name}')
+                log.info('密友同行：%s 没有「密友同行」按钮（已确认在他详情页；这一屏读到：%s；截图：%s）',
+                         name, self._brief(after), shot)
                 if not self._leave_contact_detail():
                     return self._fail(
                         f'点了「{name}」后没有同行按钮，也退不回联系人列表；'
@@ -421,7 +577,7 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
             self.contact_scroll_count += 1
             log.info('密友同行：这一屏没有可试的人了，往下滑一段（第 %d 次）', self.contact_scroll_count)
             self.ctx.controller.scroll(3, Point(390, 760))
-            time.sleep(0.9)
+            time.sleep(self._wait_ratio(0.9))
             return self.round_wait('往下滑一屏继续找有同行按钮的人', wait=0.6)
 
         if self.config.invite_target != 'all':
@@ -455,7 +611,7 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
                 self.meet_agent,
             )
             if self._leave_contact_detail():
-                time.sleep(0.6)
+                time.sleep(self._wait_ratio(0.6))
             else:
                 log.warning('密友同行：还没回到电话簿，下一轮再切一次页签（不退出手机）')
             return self.round_success('no_companion')
@@ -467,28 +623,29 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
             ):
                 # 还停在详情页、按钮文字却还在：可能第一次没点中，先补点一次再判。
                 if (
-                    self.step_retry < self.NO_COMPANION_ROUNDS * 2
+                    self.step_retry <= self.NO_COMPANION_ROUNDS
                     and self._has_text(detail, self.TEXT_COMPANION_BUTTON)
                 ):
                     log.info('密友同行：还停在详情页，再点一次「%s」', self.TEXT_COMPANION_BUTTON)
                     self._click_text(detail, self.TEXT_COMPANION_BUTTON)
-                    time.sleep(0.8)
+                    time.sleep(self._wait_ratio(0.8))
                     return self.round_wait('再点一次密友同行按钮，等页面切换', wait=0.5)
                 log.warning(
                     '密友同行：点了「密友同行」但还是停在联系人详情页（%s 大概没有同行按钮），退回列表换下一个',
                     self.meet_agent,
                 )
                 if self._leave_contact_detail():
-                    time.sleep(0.6)
+                    time.sleep(self._wait_ratio(0.6))
                 else:
                     # 退不回列表也不收手机：下一轮「联系人列表」自己再切页签/点箭头。
                     log.warning('密友同行：退不回联系人列表，下一轮再试（不退出手机）')
                 return self.round_success('no_companion')
-            if self.step_retry >= self.MAX_STEP_RETRY:
-                return self._fail(f'等待「赴约对象」页超时，当前画面文字：{[t for t, _ in detail][:6]}')
+            if self.step_retry >= self.AT_APPOINTEE_WAIT_ROUNDS:
+                return self._fail(f'点了「密友同行」后等 {self.AT_APPOINTEE_WAIT_ROUNDS} 轮仍没进入「赴约对象」页，当前画面文字：{[t for t, _ in detail][:6]}')
             return self.round_wait('等待进入赴约对象页', wait=0.5)
         self.step_retry = 0
-        # 赴约对象默认就是刚选中的联系人；确认页直接点开始同行。
+        # 赴约对象默认就是刚选中的联系人；确认页直接点右下角那颗「开始同行」。
+        # 注意：手机邀约那页的「开始邀约同行」不归这里点（那是另一个界面，用户 2026-12-12 指出过）。
         clicked_word: str | None = None
         for word in self.START_COMPANION_WORDS:
             if self._click_text(detail, word):
@@ -681,10 +838,37 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
         if not dest:
             return []
         for place, spots in self.meet_pairs:
-            if place and (place in dest or dest in place):
+            if place and self._same_place(place, dest):
                 return [(place, spots)]
-            if any(spot and (spot in dest or dest in spot) for spot in spots):
+            if any(spot and self._same_place(spot, dest) for spot in spots):
                 return [(place, spots)]
+        return []
+
+    @staticmethod
+    def _same_place(left: str, right: str) -> bool:
+        """两个地名是不是同一个地方。
+
+        游戏两处印法常差一个尾巴（「芭莱大厦广场」vs 卡片「芭莱大厦前」），
+        除互相包含外，开头 4 个字相同也算同一个地方。
+        """
+        a = (left or '').strip()
+        b = (right or '').strip()
+        if not a or not b:
+            return False
+        if a == b or a in b or b in a:
+            return True
+        common = 0
+        for x, y in zip(a, b):
+            if x != y:
+                break
+            common += 1
+        return common >= 4
+
+    def _spots_for_place(self, place: str) -> list[str]:
+        """只取「这个地区」在同行地点表里的去处，别把别的地区的地点混进来。"""
+        for pair_place, spots in self.meet_pairs:
+            if pair_place and self._same_place(pair_place, place):
+                return list(spots or [])
         return []
 
     @staticmethod
@@ -735,7 +919,9 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
             text = build_hint(
                 where,
                 self.meet_agent,
-                self.meet_spot or ([self.dest_place] if self.dest_place else None),
+                # 只给这个地区自己的地点；对不上就只写地区，别拿别的地区的去处凑
+                #（实机事故：提示写成「芭莱大厦广场（玩具店…）」，那四家店属于六分街）。
+                self._spots_for_place(where) or [where],
             )
         if text != self.hint_text:
             log.info('密友同行：同行提示 —— %s', text)
@@ -782,6 +968,10 @@ class PhoneCompanionOperation(StoryModeMixin, PhoneContactMixin, CompanionAreaMi
         # 赴约确认框（「是否与××一同前往××赴约同行？」）：只点右边「确认」。
         # 绝不能把它当对话去点最下面那行字——那行字正是「取消」，一点就把邀约取消了。
         dialog_texts = self._all_texts()
+        # 地图打开时右边「区域信息」那列地区名会被当成选项（2026-12-12 点了「六分街」「卫非地」）：
+        # 这一整段只等、不点，等地图关掉再继续。
+        if any('区域信息' in text or '区域切换' in text for text, _pos in dialog_texts):
+            return self.round_wait('地图「区域信息」开着，先不点（等你关掉地图）', wait=0.8)
         if self._invite_dialog_visible(dialog_texts):
             if self._click_invite_confirm(dialog_texts):
                 log.info('密友同行：出现「是否与…赴约同行」确认框，点了右边的「确认」')

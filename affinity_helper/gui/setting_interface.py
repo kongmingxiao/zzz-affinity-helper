@@ -144,6 +144,7 @@ class AffinityHelperSettingInterface(VerticalScrollInterface, GroupIdMixin):
         self.skip_full_trust_opt: SwitchSettingCard | None = None
         self.phone_face_check_opt: SwitchSettingCard | None = None
         self.meet_screen_hint_opt: SwitchSettingCard | None = None
+        self.phone_check_interval_opt: DoubleSpinBoxSettingCard | None = None
         self.invite_target_opt: ComboBoxSettingCard | None = None
         self.invite_agent_pick_opt: ComboBoxSettingCard | None = None
         self.invite_names_opt: TextSettingCard | None = None
@@ -300,6 +301,16 @@ class AffinityHelperSettingInterface(VerticalScrollInterface, GroupIdMixin):
             content='只在密友同行里用：点完「开始同行/出发」会在游戏画面最上层显示「走到哪、跟谁对话」，你自己走过去，对话一出现提示自动收起；浮窗不挡鼠标，游戏里看不到或嫌挡时可关掉。手机邀约用不到这个设置',
         )
         phone_group.addSettingCard(self.meet_screen_hint_opt)
+
+        self.phone_check_interval_opt = DoubleSpinBoxSettingCard(
+            icon=FluentIcon.DATE_TIME,
+            title='手机模式：检查间隔(秒)',
+            content='手机邀约/密友同行每步的等待时间（默认 0.5 秒）；调小跑得快，太小可能点空',
+            step=0.1,
+            minimum=0.1,
+            maximum=3.0,
+        )
+        phone_group.addSettingCard(self.phone_check_interval_opt)
 
         # 屏幕上那行提示（弹幕）的外观 + 停留时间：两条滑条 + 一个数字框，改完即生效
         self.notice_group = ExpandSettingCardGroup(
@@ -522,6 +533,7 @@ class AffinityHelperSettingInterface(VerticalScrollInterface, GroupIdMixin):
             (self.skip_full_trust_opt, 'skip_full_trust_contacts'),
             (self.phone_face_check_opt, 'phone_face_check'),
             (self.meet_screen_hint_opt, 'meet_screen_hint'),
+            (self.phone_check_interval_opt, 'phone_check_interval'),
             (self.notice_opacity_opt, 'notice_opacity_level'),
             (self.notice_font_opt, 'notice_font_level'),
             (self.notice_seconds_opt, 'notice_seconds'),

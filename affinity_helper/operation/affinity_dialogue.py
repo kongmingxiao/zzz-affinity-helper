@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import cv2
+import numpy as np
 from cv2.typing import MatLike
 
 from one_dragon.base.geometry.point import Point
@@ -90,6 +91,12 @@ _WHITE_TEXT = [[240, 240, 240], [255, 255, 255]]
 
 # 选项都排在屏幕右侧竖排；左边的白色文字是对话正文、名字、图标。
 _OPTION_MIN_X = 1380
+
+# 地图「区域信息」面板就摆在选项区上方：它右边的地区名会落进选项区，
+# 被兜底读取当成选项（2026-12-12 实测点了「六分街」「卫非地」）。
+# 先认这块面板的标题，认出是地图就一条选项都不读。
+_MAP_UI_RECT = Rect(1400, 100, 1900, 330)
+_MAP_UI_WORDS = ('区域信息', '区域切换', '快捷导航')
 # 只有一个字的通常是图标/装饰被 OCR 误读（实测「公」「A」就是这么来的）。
 _OPTION_MIN_TEXT_LEN = 2
 # 纯符号/纯数字的也不当选项。
@@ -102,6 +109,181 @@ _NOT_OPTION_WORDS = (
     '赴约对象', '开始同行', '开始邀约同行', '密友同行', '邀约同行', '选择同行区域',
     '全部联系人', '日常信息', '剩余邀约', 'MAPS LIST', 'TRAVEL LOG', 'ACCOMPANY',
 )
+
+# 手机界面的固定文字：出现任意一个，就说明当前是在手机里，不是大世界对话。
+# 好感度对话模式一旦在手机上乱点，会把聊天里的字当剧情选项、把 REPLY 面板当对话框
+# （用户 2026-12-12 就遇到它在手机聊天里连点「…对不起…」和聊天正文）。
+_PHONE_UI_MARKERS = (
+    'REPLY', '日常信息', '全部联系人', '剩余邀约', '电话簿', '发出的消息',
+)
+
+
+def has_phone_ui(texts: list[tuple[str, object]]) -> bool:
+    """整屏文字里是否出现手机界面的固定标记。"""
+    for text, _pos in texts:
+        if any(marker in text for marker in _PHONE_UI_MARKERS):
+            return True
+    return False
+
+
+# 手机聊天 REPLY 面板（1080p）：选项是白底长条 + 深色字，就摆在这块里。
+# 实测派派聊天页两个选项中心在 (1134,787) / (1134,845)，面板左边界约 x=1040。
+# 上边界收到 y=700：再往上就会把聊天记录里最后一条白色气泡也当成选项
+# （实测 663 那一行「正事可得记牢点哦」就是这么被读进来的）。
+_PHONE_REPLY_REGION = Rect(1000, 700, 1340, 940)
+_PHONE_PILL_S_MAX = 40  # 白底：饱和度足够低
+_PHONE_PILL_V_MIN = 195  # 白底：亮度足够高
+# 真选项是「整条」白底长条，宽约 340、面积 1.5 万；聊天记录里玩家自己发出去的白气泡
+# 只有 236 宽、1 万出头（用户 2026-12-12 指出「真有集市我再来找你!」根本不是选项）。
+# 宽度和面积同时卡住，才能只认 REPLY 面板里那两条。
+_PHONE_PILL_AREA_MIN = 13000
+_PHONE_PILL_WIDTH = (300, 400)
+_PHONE_PILL_HEIGHT = (28, 100)
+
+# 聊天气泡区域：选项面板上方的整段聊天记录（右侧手机屏）。
+_PHONE_CHAT_REGION = Rect(950, 380, 1400, 960)
+_PHONE_BUBBLE_AREA_MIN = 6000
+_PHONE_BUBBLE_WIDTH = (140, 520)
+_PHONE_BUBBLE_HEIGHT = (26, 140)
+
+# 手机聊天区右上角的空白处：点空白也能让对话继续（和点消息气泡交替使用）。
+PHONE_BLANK_POINT = Point(1320, 480)
+
+
+def find_agent_in_texts(texts: list[tuple[str, object]]) -> str | None:
+    """整屏文字里找角色名（手机聊天页顶部会显示对方名字）。"""
+    names = [gt(item.value.agent_name, 'game') for item in AgentEnum] + ['小黑']
+    for text, _pos in texts:
+        clean = str(text).strip().strip('「」『』')
+        if clean in names:
+            return clean
+    return None
+
+
+def _reply_label_pos(ctx: ZContext, screen: MatLike) -> Point | None:
+    """找 REPLY 面板左上角那个「REPLY」标签，找不到返回 None。
+
+    REPLY 标签在面板里、永远在选项上方；没有这个标签就说明聊天页现在没有选项面板
+    （用户 2026-12-12 指出：只有 REPLY 面板里那两条白底长条才是选项，聊天记录里的白气泡不是）。
+    """
+    label_rect = Rect(780, 600, 1045, 960)
+    try:
+        ocr_list = ctx.ocr_service.get_ocr_result_list(image=screen, rect=label_rect)
+    except Exception:  # noqa: BLE001 - 读不到就当没有标签
+        return None
+    for item in ocr_list:
+        text = str(item.data).strip().upper()
+        if 'PLY' in text:
+            return item.center
+    return None
+
+
+def read_phone_reply_options(ctx: ZContext, screen: MatLike) -> list[OptionItem]:
+    """读手机聊天 REPLY 面板里的选项，按屏幕从上到下返回。
+
+    手机聊天的选项和右侧大世界的白字选项不是一回事：它是「白底长条 + 深色字」，
+    白字过滤读不到，只能先找白底块、再逐块 OCR。找不到白底块就返回空（不是没选项，
+    也可能是聊天已经推进、面板收了）。
+    """
+    if screen is None or screen.size == 0:
+        return []
+    label = _reply_label_pos(ctx, screen)
+    if label is None:
+        # 没有 REPLY 标签 = 这一帧没有选项面板，聊天记录里的白气泡一律不算选项。
+        return []
+    height, width = screen.shape[:2]
+    rect = Rect(
+        max(0, _PHONE_REPLY_REGION.x1),
+        max(0, _PHONE_REPLY_REGION.y1),
+        min(width, _PHONE_REPLY_REGION.x2),
+        min(height, _PHONE_REPLY_REGION.y2),
+    )
+    patch = screen[rect.y1:rect.y2, rect.x1:rect.x2]
+    if patch.size == 0:
+        return []
+    hsv = cv2.cvtColor(patch, cv2.COLOR_RGB2HSV)
+    white_mask = (
+        (hsv[:, :, 1] <= _PHONE_PILL_S_MAX) & (hsv[:, :, 2] >= _PHONE_PILL_V_MIN)
+    ).astype(np.uint8)
+    white_mask = cv2.morphologyEx(white_mask, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    count, _labels, stats, _centroids = cv2.connectedComponentsWithStats(white_mask, connectivity=8)
+
+    pills: list[OptionItem] = []
+    for index in range(1, count):
+        x, y, w, h, area = (int(v) for v in stats[index])
+        if area < _PHONE_PILL_AREA_MIN:
+            continue
+        if not (_PHONE_PILL_WIDTH[0] <= w <= _PHONE_PILL_WIDTH[1]):
+            continue
+        if not (_PHONE_PILL_HEIGHT[0] <= h <= _PHONE_PILL_HEIGHT[1]):
+            continue
+        pill_rect = Rect(rect.x1 + x, rect.y1 + y, rect.x1 + x + w, rect.y1 + y + h)
+        # 必须在 REPLY 标签下方：聊天记录里那些白气泡都在面板上方，会被这条挡掉。
+        if pill_rect.y1 < label.y + 8:
+            continue
+        ocr_list = ctx.ocr_service.get_ocr_result_list(image=screen, rect=pill_rect)
+        texts = [
+            str(item.data).strip()
+            for item in ocr_list
+            if _is_option_text(str(item.data).strip())
+        ]
+        if not texts:
+            continue
+        text = max(texts, key=len)
+        pills.append(
+            OptionItem(
+                text=text,
+                click_pos=Point(
+                    int(rect.x1 + x + w / 2),
+                    int(rect.y1 + y + h / 2),
+                ),
+                confidence=1.0,
+            )
+        )
+    pills.sort(key=lambda item: item.click_pos.y)
+    return pills
+
+
+def read_phone_latest_message(screen: MatLike) -> Point | None:
+    """找手机聊天里最下面那条消息气泡的中心，用来点一下让对话继续（用户 2026-12-12 要求）。
+
+    没有 REPLY 面板时（聊天还在往下走、或者刚选完选项），点最新一条消息就能推进对话；
+    只按白底气泡的几何找，不认字、不当选项用。
+    """
+    if screen is None or screen.size == 0:
+        return None
+    height, width = screen.shape[:2]
+    rect = Rect(
+        max(0, _PHONE_CHAT_REGION.x1),
+        max(0, _PHONE_CHAT_REGION.y1),
+        min(width, _PHONE_CHAT_REGION.x2),
+        min(height, _PHONE_CHAT_REGION.y2),
+    )
+    patch = screen[rect.y1:rect.y2, rect.x1:rect.x2]
+    if patch.size == 0:
+        return None
+    hsv = cv2.cvtColor(patch, cv2.COLOR_RGB2HSV)
+    white_mask = (
+        (hsv[:, :, 1] <= _PHONE_PILL_S_MAX) & (hsv[:, :, 2] >= _PHONE_PILL_V_MIN)
+    ).astype(np.uint8)
+    white_mask = cv2.morphologyEx(white_mask, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    count, _labels, stats, _centroids = cv2.connectedComponentsWithStats(white_mask, connectivity=8)
+    best: tuple[int, int, int, int, int] | None = None
+    for index in range(1, count):
+        x, y, w, h, area = (int(v) for v in stats[index])
+        if area < _PHONE_BUBBLE_AREA_MIN:
+            continue
+        if not (_PHONE_BUBBLE_WIDTH[0] <= w <= _PHONE_BUBBLE_WIDTH[1]):
+            continue
+        if not (_PHONE_BUBBLE_HEIGHT[0] <= h <= _PHONE_BUBBLE_HEIGHT[1]):
+            continue
+        bottom = y + h
+        if best is None or bottom > best[0]:
+            best = (bottom, x, y, w, h)
+    if best is None:
+        return None
+    _bottom, x, y, w, h = best
+    return Point(int(rect.x1 + x + w / 2), int(rect.y1 + y + h / 2))
 
 
 def _is_option_text(text: str) -> bool:
@@ -227,6 +409,19 @@ def _to_option_items(ocr_result_list) -> list[OptionItem]:
     return items
 
 
+def _map_ui_open(ctx: ZContext, screen: MatLike) -> bool:
+    """画面是不是地图的「区域信息」面板（右侧那列地区名会被误读成选项）。"""
+    try:
+        result = ctx.ocr_service.get_ocr_result_list(image=screen, rect=_MAP_UI_RECT)
+    except Exception as exc:
+        log.warning('好感度助手：判断地图面板出错，按不是地图处理：%s', exc)
+        return False
+    return any(
+        any(word in str(item.data) for word in _MAP_UI_WORDS)
+        for item in (result or [])
+    )
+
+
 def read_options(ctx: ZContext, screen: MatLike) -> list[OptionItem]:
     """读取好感度选项，返回按屏幕从上到下的选项列表。
 
@@ -234,6 +429,9 @@ def read_options(ctx: ZContext, screen: MatLike) -> list[OptionItem]:
     右侧竖排的白色选项文字：左边的对话正文、名字、单字图标噪声都不算。
     返回的位置是屏幕绝对坐标。
     """
+    if _map_ui_open(ctx, screen):
+        log.info('好感度助手：画面是地图「区域信息」面板，这一帧不读选项（防止点地区名）')
+        return []
     area = ctx.screen_loader.get_area('大世界', '好感度选项')
     if area is None:
         log.warning('好感度助手：缺少画面区域「大世界 / 好感度选项」，无法读取选项')
